@@ -44,7 +44,7 @@ def test_processed_schema_and_unique_ids():
             "dev_v2_threshold.jsonl",
             "train_v3.jsonl",
             "dev_v3.jsonl",
-        } or path.name.endswith(("_failures.jsonl", "_pending.jsonl", "_rejected_v3.jsonl", "_pre_v3.jsonl", "_rejected_labse.jsonl", "_pre_labse.jsonl", "_rejected_script.jsonl", "_gemini_pre.jsonl", "_gemini_rejected.jsonl")):
+        } or path.name.endswith(("_failures.jsonl", "_pending.jsonl", "_rejected_v3.jsonl", "_pre_v3.jsonl", "_rejected_labse.jsonl", "_pre_labse.jsonl", "_rejected_script.jsonl", "_gemini_pre.jsonl", "_gemini_rejected.jsonl", "_preds.jsonl")):  # _preds: eval_frozen per-row decisions
             continue
         for row in records(path):
             assert REQUIRED <= row.keys(), (path, row.get("id"))
