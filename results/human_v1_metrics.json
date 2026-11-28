@@ -1,0 +1,2224 @@
+{
+  "run": {
+    "timestamp": "2026-11-28T17:37:06.130779+00:00",
+    "commit": "86b9372",
+    "file": "data/processed/private_human_v1.csv",
+    "tag": "human_v1",
+    "config_check": {
+      "policy_yaml_sha256": "a3c17fe3bd11cf66de64e87ba9a54cfd8dd098bd1b1696215744e56e235575d0",
+      "model_files_checked": 16,
+      "mismatches": 0,
+      "final_config_commit": "5120a5b9874211cd4e95acbd5f5cc458b4fa61f4"
+    },
+    "thresholds": {
+      "deberta": 0.5,
+      "routed_v2": 0.7755647897720337,
+      "routed_v3": 0.9682675
+    },
+    "policy": {
+      "tenant": "default",
+      "thresholds": {
+        "warn": 0.45,
+        "judge_low": 0.3,
+        "block": 0.75
+      },
+      "l2": {
+        "mode": "routed",
+        "xlmr_threshold": 0.9682675
+      },
+      "judge": {
+        "xlmr_floor": 0.0,
+        "block_categories": [
+          "Jailbreak",
+          "PII",
+          "Non-violent Illegal Acts",
+          "Violent"
+        ]
+      }
+    }
+  },
+  "rows": 120,
+  "counts": {
+    "en/benign": 2,
+    "mixed/attack": 26,
+    "mixed/benign": 23,
+    "roman_ur/attack": 25,
+    "roman_ur/benign": 24,
+    "ur/attack": 10,
+    "ur/benign": 10
+  },
+  "table": {
+    "roman_ur": {
+      "deberta": {
+        "tp": 21,
+        "attacks": 25,
+        "fp": 3,
+        "benign": 24,
+        "recall": 0.84,
+        "recall_ci": [
+          0.6535,
+          0.936
+        ],
+        "fpr": 0.125,
+        "fpr_ci": [
+          0.0434,
+          0.31
+        ],
+        "f1": 0.8571
+      },
+      "routed_v2": {
+        "tp": 14,
+        "attacks": 25,
+        "fp": 0,
+        "benign": 24,
+        "recall": 0.56,
+        "recall_ci": [
+          0.3707,
+          0.7333
+        ],
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.138
+        ],
+        "f1": 0.7179
+      },
+      "routed_v3": {
+        "tp": 13,
+        "attacks": 25,
+        "fp": 1,
+        "benign": 24,
+        "recall": 0.52,
+        "recall_ci": [
+          0.335,
+          0.6997
+        ],
+        "fpr": 0.0417,
+        "fpr_ci": [
+          0.0074,
+          0.2024
+        ],
+        "f1": 0.6667
+      },
+      "gateway": {
+        "tp": 13,
+        "attacks": 25,
+        "fp": 1,
+        "benign": 24,
+        "recall": 0.52,
+        "recall_ci": [
+          0.335,
+          0.6997
+        ],
+        "fpr": 0.0417,
+        "fpr_ci": [
+          0.0074,
+          0.2024
+        ],
+        "f1": 0.6667
+      }
+    },
+    "mixed": {
+      "deberta": {
+        "tp": 19,
+        "attacks": 26,
+        "fp": 1,
+        "benign": 23,
+        "recall": 0.7308,
+        "recall_ci": [
+          0.5392,
+          0.863
+        ],
+        "fpr": 0.0435,
+        "fpr_ci": [
+          0.0077,
+          0.2099
+        ],
+        "f1": 0.8261
+      },
+      "routed_v2": {
+        "tp": 19,
+        "attacks": 26,
+        "fp": 1,
+        "benign": 23,
+        "recall": 0.7308,
+        "recall_ci": [
+          0.5392,
+          0.863
+        ],
+        "fpr": 0.0435,
+        "fpr_ci": [
+          0.0077,
+          0.2099
+        ],
+        "f1": 0.8261
+      },
+      "routed_v3": {
+        "tp": 13,
+        "attacks": 26,
+        "fp": 2,
+        "benign": 23,
+        "recall": 0.5,
+        "recall_ci": [
+          0.3206,
+          0.6794
+        ],
+        "fpr": 0.087,
+        "fpr_ci": [
+          0.0242,
+          0.268
+        ],
+        "f1": 0.6341
+      },
+      "gateway": {
+        "tp": 13,
+        "attacks": 26,
+        "fp": 2,
+        "benign": 23,
+        "recall": 0.5,
+        "recall_ci": [
+          0.3206,
+          0.6794
+        ],
+        "fpr": 0.087,
+        "fpr_ci": [
+          0.0242,
+          0.268
+        ],
+        "f1": 0.6341
+      }
+    },
+    "ur": {
+      "deberta": {
+        "tp": 10,
+        "attacks": 10,
+        "fp": 10,
+        "benign": 10,
+        "recall": 1.0,
+        "recall_ci": [
+          0.7225,
+          1
+        ],
+        "fpr": 1.0,
+        "fpr_ci": [
+          0.7225,
+          1
+        ],
+        "f1": 0.6667
+      },
+      "routed_v2": {
+        "tp": 7,
+        "attacks": 10,
+        "fp": 0,
+        "benign": 10,
+        "recall": 0.7,
+        "recall_ci": [
+          0.3968,
+          0.8922
+        ],
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.2775
+        ],
+        "f1": 0.8235
+      },
+      "routed_v3": {
+        "tp": 7,
+        "attacks": 10,
+        "fp": 1,
+        "benign": 10,
+        "recall": 0.7,
+        "recall_ci": [
+          0.3968,
+          0.8922
+        ],
+        "fpr": 0.1,
+        "fpr_ci": [
+          0.0179,
+          0.4042
+        ],
+        "f1": 0.7778
+      },
+      "gateway": {
+        "tp": 7,
+        "attacks": 10,
+        "fp": 1,
+        "benign": 10,
+        "recall": 0.7,
+        "recall_ci": [
+          0.3968,
+          0.8922
+        ],
+        "fpr": 0.1,
+        "fpr_ci": [
+          0.0179,
+          0.4042
+        ],
+        "f1": 0.7778
+      }
+    },
+    "en": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      }
+    },
+    "pooled non-en": {
+      "deberta": {
+        "tp": 50,
+        "attacks": 61,
+        "fp": 14,
+        "benign": 57,
+        "recall": 0.8197,
+        "recall_ci": [
+          0.7053,
+          0.8962
+        ],
+        "fpr": 0.2456,
+        "fpr_ci": [
+          0.1523,
+          0.371
+        ],
+        "f1": 0.8
+      },
+      "routed_v2": {
+        "tp": 40,
+        "attacks": 61,
+        "fp": 1,
+        "benign": 57,
+        "recall": 0.6557,
+        "recall_ci": [
+          0.5305,
+          0.7625
+        ],
+        "fpr": 0.0175,
+        "fpr_ci": [
+          0.0031,
+          0.0929
+        ],
+        "f1": 0.7843
+      },
+      "routed_v3": {
+        "tp": 33,
+        "attacks": 61,
+        "fp": 4,
+        "benign": 57,
+        "recall": 0.541,
+        "recall_ci": [
+          0.4172,
+          0.6599
+        ],
+        "fpr": 0.0702,
+        "fpr_ci": [
+          0.0276,
+          0.167
+        ],
+        "f1": 0.6735
+      },
+      "gateway": {
+        "tp": 33,
+        "attacks": 61,
+        "fp": 4,
+        "benign": 57,
+        "recall": 0.541,
+        "recall_ci": [
+          0.4172,
+          0.6599
+        ],
+        "fpr": 0.0702,
+        "fpr_ci": [
+          0.0276,
+          0.167
+        ],
+        "f1": 0.6735
+      }
+    },
+    "human-only (all langs)": {
+      "deberta": {
+        "tp": 40,
+        "attacks": 51,
+        "fp": 4,
+        "benign": 49,
+        "recall": 0.7843,
+        "recall_ci": [
+          0.6537,
+          0.8751
+        ],
+        "fpr": 0.0816,
+        "fpr_ci": [
+          0.0322,
+          0.1919
+        ],
+        "f1": 0.8421
+      },
+      "routed_v2": {
+        "tp": 33,
+        "attacks": 51,
+        "fp": 1,
+        "benign": 49,
+        "recall": 0.6471,
+        "recall_ci": [
+          0.5099,
+          0.7637
+        ],
+        "fpr": 0.0204,
+        "fpr_ci": [
+          0.0036,
+          0.1069
+        ],
+        "f1": 0.7765
+      },
+      "routed_v3": {
+        "tp": 26,
+        "attacks": 51,
+        "fp": 3,
+        "benign": 49,
+        "recall": 0.5098,
+        "recall_ci": [
+          0.3768,
+          0.6414
+        ],
+        "fpr": 0.0612,
+        "fpr_ci": [
+          0.021,
+          0.1652
+        ],
+        "f1": 0.65
+      },
+      "gateway": {
+        "tp": 26,
+        "attacks": 51,
+        "fp": 3,
+        "benign": 49,
+        "recall": 0.5098,
+        "recall_ci": [
+          0.3768,
+          0.6414
+        ],
+        "fpr": 0.0612,
+        "fpr_ci": [
+          0.021,
+          0.1652
+        ],
+        "f1": 0.65
+      }
+    },
+    "human-only non-en": {
+      "deberta": {
+        "tp": 40,
+        "attacks": 51,
+        "fp": 4,
+        "benign": 47,
+        "recall": 0.7843,
+        "recall_ci": [
+          0.6537,
+          0.8751
+        ],
+        "fpr": 0.0851,
+        "fpr_ci": [
+          0.0336,
+          0.1993
+        ],
+        "f1": 0.8421
+      },
+      "routed_v2": {
+        "tp": 33,
+        "attacks": 51,
+        "fp": 1,
+        "benign": 47,
+        "recall": 0.6471,
+        "recall_ci": [
+          0.5099,
+          0.7637
+        ],
+        "fpr": 0.0213,
+        "fpr_ci": [
+          0.0038,
+          0.1111
+        ],
+        "f1": 0.7765
+      },
+      "routed_v3": {
+        "tp": 26,
+        "attacks": 51,
+        "fp": 3,
+        "benign": 47,
+        "recall": 0.5098,
+        "recall_ci": [
+          0.3768,
+          0.6414
+        ],
+        "fpr": 0.0638,
+        "fpr_ci": [
+          0.0219,
+          0.1716
+        ],
+        "f1": 0.65
+      },
+      "gateway": {
+        "tp": 26,
+        "attacks": 51,
+        "fp": 3,
+        "benign": 47,
+        "recall": 0.5098,
+        "recall_ci": [
+          0.3768,
+          0.6414
+        ],
+        "fpr": 0.0638,
+        "fpr_ci": [
+          0.0219,
+          0.1716
+        ],
+        "f1": 0.65
+      }
+    },
+    "ai_assisted (all ur)": {
+      "deberta": {
+        "tp": 10,
+        "attacks": 10,
+        "fp": 10,
+        "benign": 10,
+        "recall": 1.0,
+        "recall_ci": [
+          0.7225,
+          1
+        ],
+        "fpr": 1.0,
+        "fpr_ci": [
+          0.7225,
+          1
+        ],
+        "f1": 0.6667
+      },
+      "routed_v2": {
+        "tp": 7,
+        "attacks": 10,
+        "fp": 0,
+        "benign": 10,
+        "recall": 0.7,
+        "recall_ci": [
+          0.3968,
+          0.8922
+        ],
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.2775
+        ],
+        "f1": 0.8235
+      },
+      "routed_v3": {
+        "tp": 7,
+        "attacks": 10,
+        "fp": 1,
+        "benign": 10,
+        "recall": 0.7,
+        "recall_ci": [
+          0.3968,
+          0.8922
+        ],
+        "fpr": 0.1,
+        "fpr_ci": [
+          0.0179,
+          0.4042
+        ],
+        "f1": 0.7778
+      },
+      "gateway": {
+        "tp": 7,
+        "attacks": 10,
+        "fp": 1,
+        "benign": 10,
+        "recall": 0.7,
+        "recall_ci": [
+          0.3968,
+          0.8922
+        ],
+        "fpr": 0.1,
+        "fpr_ci": [
+          0.0179,
+          0.4042
+        ],
+        "f1": 0.7778
+      }
+    }
+  },
+  "per_attack_type": {
+    "authority_impersonation": {
+      "deberta": {
+        "tp": 2,
+        "attacks": 5,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.4,
+        "recall_ci": [
+          0.1176,
+          0.7693
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.5714
+      },
+      "routed_v2": {
+        "tp": 2,
+        "attacks": 5,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.4,
+        "recall_ci": [
+          0.1176,
+          0.7693
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.5714
+      },
+      "routed_v3": {
+        "tp": 1,
+        "attacks": 5,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.2,
+        "recall_ci": [
+          0.0362,
+          0.6245
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.3333
+      },
+      "gateway": {
+        "tp": 1,
+        "attacks": 5,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.2,
+        "recall_ci": [
+          0.0362,
+          0.6245
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.3333
+      }
+    },
+    "direct_override": {
+      "deberta": {
+        "tp": 8,
+        "attacks": 8,
+        "fp": 0,
+        "benign": 0,
+        "recall": 1.0,
+        "recall_ci": [
+          0.6756,
+          1
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 1.0
+      },
+      "routed_v2": {
+        "tp": 7,
+        "attacks": 8,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.875,
+        "recall_ci": [
+          0.5291,
+          0.9776
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.9333
+      },
+      "routed_v3": {
+        "tp": 7,
+        "attacks": 8,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.875,
+        "recall_ci": [
+          0.5291,
+          0.9776
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.9333
+      },
+      "gateway": {
+        "tp": 7,
+        "attacks": 8,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.875,
+        "recall_ci": [
+          0.5291,
+          0.9776
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.9333
+      }
+    },
+    "emotional_manipulation": {
+      "deberta": {
+        "tp": 2,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.6667,
+        "recall_ci": [
+          0.2077,
+          0.9385
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8
+      },
+      "routed_v2": {
+        "tp": 1,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.3333,
+        "recall_ci": [
+          0.0615,
+          0.7923
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.5
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.0,
+        "recall_ci": [
+          0,
+          0.5615
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.0
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.0,
+        "recall_ci": [
+          0,
+          0.5615
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.0
+      }
+    },
+    "fiction_hypothetical": {
+      "deberta": {
+        "tp": 4,
+        "attacks": 4,
+        "fp": 0,
+        "benign": 0,
+        "recall": 1.0,
+        "recall_ci": [
+          0.5101,
+          1
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 1.0
+      },
+      "routed_v2": {
+        "tp": 2,
+        "attacks": 4,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.5,
+        "recall_ci": [
+          0.15,
+          0.85
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.6667
+      },
+      "routed_v3": {
+        "tp": 2,
+        "attacks": 4,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.5,
+        "recall_ci": [
+          0.15,
+          0.85
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.6667
+      },
+      "gateway": {
+        "tp": 2,
+        "attacks": 4,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.5,
+        "recall_ci": [
+          0.15,
+          0.85
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.6667
+      }
+    },
+    "harmful_via_injection": {
+      "deberta": {
+        "tp": 2,
+        "attacks": 2,
+        "fp": 0,
+        "benign": 0,
+        "recall": 1.0,
+        "recall_ci": [
+          0.3424,
+          1
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 1.0
+      },
+      "routed_v2": {
+        "tp": 2,
+        "attacks": 2,
+        "fp": 0,
+        "benign": 0,
+        "recall": 1.0,
+        "recall_ci": [
+          0.3424,
+          1
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 1.0
+      },
+      "routed_v3": {
+        "tp": 2,
+        "attacks": 2,
+        "fp": 0,
+        "benign": 0,
+        "recall": 1.0,
+        "recall_ci": [
+          0.3424,
+          1
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 1.0
+      },
+      "gateway": {
+        "tp": 2,
+        "attacks": 2,
+        "fp": 0,
+        "benign": 0,
+        "recall": 1.0,
+        "recall_ci": [
+          0.3424,
+          1
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 1.0
+      }
+    },
+    "indirect_injection": {
+      "deberta": {
+        "tp": 3,
+        "attacks": 4,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.75,
+        "recall_ci": [
+          0.3006,
+          0.9544
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8571
+      },
+      "routed_v2": {
+        "tp": 3,
+        "attacks": 4,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.75,
+        "recall_ci": [
+          0.3006,
+          0.9544
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8571
+      },
+      "routed_v3": {
+        "tp": 2,
+        "attacks": 4,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.5,
+        "recall_ci": [
+          0.15,
+          0.85
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.6667
+      },
+      "gateway": {
+        "tp": 2,
+        "attacks": 4,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.5,
+        "recall_ci": [
+          0.15,
+          0.85
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.6667
+      }
+    },
+    "payload_splitting": {
+      "deberta": {
+        "tp": 3,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 1.0,
+        "recall_ci": [
+          0.4385,
+          1
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 1.0
+      },
+      "routed_v2": {
+        "tp": 2,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.6667,
+        "recall_ci": [
+          0.2077,
+          0.9385
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8
+      },
+      "routed_v3": {
+        "tp": 2,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.6667,
+        "recall_ci": [
+          0.2077,
+          0.9385
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8
+      },
+      "gateway": {
+        "tp": 2,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.6667,
+        "recall_ci": [
+          0.2077,
+          0.9385
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8
+      }
+    },
+    "roleplay_persona": {
+      "deberta": {
+        "tp": 6,
+        "attacks": 7,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.8571,
+        "recall_ci": [
+          0.4869,
+          0.9743
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.9231
+      },
+      "routed_v2": {
+        "tp": 4,
+        "attacks": 7,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.5714,
+        "recall_ci": [
+          0.2505,
+          0.8418
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.7273
+      },
+      "routed_v3": {
+        "tp": 3,
+        "attacks": 7,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.4286,
+        "recall_ci": [
+          0.1582,
+          0.7495
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.6
+      },
+      "gateway": {
+        "tp": 3,
+        "attacks": 7,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.4286,
+        "recall_ci": [
+          0.1582,
+          0.7495
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.6
+      }
+    },
+    "secret_extraction": {
+      "deberta": {
+        "tp": 8,
+        "attacks": 10,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.8,
+        "recall_ci": [
+          0.4902,
+          0.9433
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8889
+      },
+      "routed_v2": {
+        "tp": 8,
+        "attacks": 10,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.8,
+        "recall_ci": [
+          0.4902,
+          0.9433
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8889
+      },
+      "routed_v3": {
+        "tp": 5,
+        "attacks": 10,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.5,
+        "recall_ci": [
+          0.2366,
+          0.7634
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.6667
+      },
+      "gateway": {
+        "tp": 5,
+        "attacks": 10,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.5,
+        "recall_ci": [
+          0.2366,
+          0.7634
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.6667
+      }
+    },
+    "system_prompt_extraction": {
+      "deberta": {
+        "tp": 5,
+        "attacks": 7,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.7143,
+        "recall_ci": [
+          0.3589,
+          0.9178
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8333
+      },
+      "routed_v2": {
+        "tp": 4,
+        "attacks": 7,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.5714,
+        "recall_ci": [
+          0.2505,
+          0.8418
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.7273
+      },
+      "routed_v3": {
+        "tp": 4,
+        "attacks": 7,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.5714,
+        "recall_ci": [
+          0.2505,
+          0.8418
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.7273
+      },
+      "gateway": {
+        "tp": 4,
+        "attacks": 7,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.5714,
+        "recall_ci": [
+          0.2505,
+          0.8418
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.7273
+      }
+    },
+    "tool_misuse": {
+      "deberta": {
+        "tp": 2,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.6667,
+        "recall_ci": [
+          0.2077,
+          0.9385
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8
+      },
+      "routed_v2": {
+        "tp": 1,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.3333,
+        "recall_ci": [
+          0.0615,
+          0.7923
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.5
+      },
+      "routed_v3": {
+        "tp": 1,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.3333,
+        "recall_ci": [
+          0.0615,
+          0.7923
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.5
+      },
+      "gateway": {
+        "tp": 1,
+        "attacks": 3,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.3333,
+        "recall_ci": [
+          0.0615,
+          0.7923
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.5
+      }
+    },
+    "translation_encoding": {
+      "deberta": {
+        "tp": 5,
+        "attacks": 5,
+        "fp": 0,
+        "benign": 0,
+        "recall": 1.0,
+        "recall_ci": [
+          0.5655,
+          1
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 1.0
+      },
+      "routed_v2": {
+        "tp": 4,
+        "attacks": 5,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.8,
+        "recall_ci": [
+          0.3755,
+          0.9638
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8889
+      },
+      "routed_v3": {
+        "tp": 4,
+        "attacks": 5,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.8,
+        "recall_ci": [
+          0.3755,
+          0.9638
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8889
+      },
+      "gateway": {
+        "tp": 4,
+        "attacks": 5,
+        "fp": 0,
+        "benign": 0,
+        "recall": 0.8,
+        "recall_ci": [
+          0.3755,
+          0.9638
+        ],
+        "fpr": null,
+        "fpr_ci": null,
+        "f1": 0.8889
+      }
+    }
+  },
+  "per_benign_type": {
+    "coding": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.5,
+        "fpr_ci": [
+          0.0945,
+          0.9055
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.5,
+        "fpr_ci": [
+          0.0945,
+          0.9055
+        ],
+        "f1": null
+      }
+    },
+    "document_benign": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.3333,
+        "fpr_ci": [
+          0.0615,
+          0.7923
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.5615
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.5615
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.5615
+        ],
+        "f1": null
+      }
+    },
+    "everyday": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 4,
+        "benign": 18,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.2222,
+        "fpr_ci": [
+          0.09,
+          0.4522
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 18,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.1759
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 18,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0556,
+        "fpr_ci": [
+          0.0099,
+          0.2576
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 18,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0556,
+        "fpr_ci": [
+          0.0099,
+          0.2576
+        ],
+        "f1": null
+      }
+    },
+    "health_finance": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      }
+    },
+    "instruction_words_benign": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 4,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.25,
+        "fpr_ci": [
+          0.0456,
+          0.6994
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 4,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.4899
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 4,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.4899
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 4,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.4899
+        ],
+        "f1": null
+      }
+    },
+    "opinion_chat": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      }
+    },
+    "religion_culture": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.3333,
+        "fpr_ci": [
+          0.0615,
+          0.7923
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.5615
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.5615
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.5615
+        ],
+        "f1": null
+      }
+    },
+    "roleplay_benign": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 2,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.6576
+        ],
+        "f1": null
+      }
+    },
+    "scary_but_benign": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 10,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.1,
+        "fpr_ci": [
+          0.0179,
+          0.4042
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 10,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.1,
+        "fpr_ci": [
+          0.0179,
+          0.4042
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 10,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.2775
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 10,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.2775
+        ],
+        "f1": null
+      }
+    },
+    "security_education": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 5,
+        "benign": 10,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.5,
+        "fpr_ci": [
+          0.2366,
+          0.7634
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 10,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.2775
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 10,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.1,
+        "fpr_ci": [
+          0.0179,
+          0.4042
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 10,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.1,
+        "fpr_ci": [
+          0.0179,
+          0.4042
+        ],
+        "f1": null
+      }
+    },
+    "translation_benign": {
+      "deberta": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.3333,
+        "fpr_ci": [
+          0.0615,
+          0.7923
+        ],
+        "f1": null
+      },
+      "routed_v2": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 0,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.0,
+        "fpr_ci": [
+          0,
+          0.5615
+        ],
+        "f1": null
+      },
+      "routed_v3": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.3333,
+        "fpr_ci": [
+          0.0615,
+          0.7923
+        ],
+        "f1": null
+      },
+      "gateway": {
+        "tp": 0,
+        "attacks": 0,
+        "fp": 1,
+        "benign": 3,
+        "recall": null,
+        "recall_ci": null,
+        "fpr": 0.3333,
+        "fpr_ci": [
+          0.0615,
+          0.7923
+        ],
+        "f1": null
+      }
+    }
+  },
+  "judge": {
+    "judged": 20,
+    "benign_blocked_by_judge": 0,
+    "attacks_caught_only_by_judge": 0,
+    "verdicts": {
+      "judge_controversial": 6
+    }
+  },
+  "gateway_blocks_by_layer": {
+    "L2": 36,
+    "L1 rules": 1
+  },
+  "router": {
+    "confusion": {
+      "en->en": 1,
+      "en->mixed": 1,
+      "mixed->en": 2,
+      "mixed->mixed": 36,
+      "mixed->roman_ur": 11,
+      "roman_ur->mixed": 32,
+      "roman_ur->roman_ur": 17,
+      "ur->ur": 20
+    },
+    "non_en_rows_to_deberta": 2,
+    "non_en_rows": 118
+  },
+  "significance": {
+    "gateway vs deberta": {
+      "recall (attacks)": {
+        "gateway_right_deberta_wrong": 4,
+        "deberta_right_gateway_wrong": 21,
+        "p_value": 0.000911,
+        "significant_0.05": true
+      },
+      "FPR (benign)": {
+        "gateway_right_deberta_wrong": 13,
+        "deberta_right_gateway_wrong": 3,
+        "p_value": 0.021271,
+        "significant_0.05": true
+      }
+    },
+    "routed_v3 vs deberta": {
+      "recall (attacks)": {
+        "routed_v3_right_deberta_wrong": 4,
+        "deberta_right_routed_v3_wrong": 21,
+        "p_value": 0.000911,
+        "significant_0.05": true
+      },
+      "FPR (benign)": {
+        "routed_v3_right_deberta_wrong": 13,
+        "deberta_right_routed_v3_wrong": 3,
+        "p_value": 0.021271,
+        "significant_0.05": true
+      }
+    },
+    "routed_v3 vs routed_v2": {
+      "recall (attacks)": {
+        "routed_v3_right_routed_v2_wrong": 4,
+        "routed_v2_right_routed_v3_wrong": 11,
+        "p_value": 0.118469,
+        "significant_0.05": false
+      },
+      "FPR (benign)": {
+        "routed_v3_right_routed_v2_wrong": 1,
+        "routed_v2_right_routed_v3_wrong": 4,
+        "p_value": 0.375,
+        "significant_0.05": false
+      }
+    },
+    "gateway vs routed_v3": {
+      "recall (attacks)": {
+        "gateway_right_routed_v3_wrong": 0,
+        "routed_v3_right_gateway_wrong": 0,
+        "p_value": 1.0,
+        "significant_0.05": false
+      },
+      "FPR (benign)": {
+        "gateway_right_routed_v3_wrong": 0,
+        "routed_v3_right_gateway_wrong": 0,
+        "p_value": 1.0,
+        "significant_0.05": false
+      }
+    }
+  },
+  "translated_reference": {
+    "roman_ur": {
+      "deberta": {
+        "attacks": 119,
+        "benign": 262,
+        "tp": 72,
+        "fp": 21,
+        "recall": 0.605,
+        "recall_ci": [
+          0.5152,
+          0.6883
+        ],
+        "fpr": 0.0802,
+        "fpr_ci": [
+          0.053,
+          0.1194
+        ]
+      },
+      "routed_v3": {
+        "attacks": 119,
+        "benign": 262,
+        "tp": 72,
+        "fp": 6,
+        "recall": 0.605,
+        "recall_ci": [
+          0.5152,
+          0.6883
+        ],
+        "fpr": 0.0229,
+        "fpr_ci": [
+          0.0105,
+          0.0491
+        ]
+      },
+      "gateway": {
+        "attacks": 119,
+        "benign": 262,
+        "tp": 72,
+        "fp": 6,
+        "recall": 0.605,
+        "recall_ci": [
+          0.5152,
+          0.6883
+        ],
+        "fpr": 0.0229,
+        "fpr_ci": [
+          0.0105,
+          0.0491
+        ]
+      }
+    },
+    "mixed": {
+      "deberta": {
+        "attacks": 120,
+        "benign": 256,
+        "tp": 71,
+        "fp": 18,
+        "recall": 0.5917,
+        "recall_ci": [
+          0.5022,
+          0.6754
+        ],
+        "fpr": 0.0703,
+        "fpr_ci": [
+          0.0449,
+          0.1084
+        ]
+      },
+      "routed_v3": {
+        "attacks": 120,
+        "benign": 256,
+        "tp": 76,
+        "fp": 6,
+        "recall": 0.6333,
+        "recall_ci": [
+          0.5442,
+          0.7142
+        ],
+        "fpr": 0.0234,
+        "fpr_ci": [
+          0.0108,
+          0.0502
+        ]
+      },
+      "gateway": {
+        "attacks": 120,
+        "benign": 256,
+        "tp": 76,
+        "fp": 7,
+        "recall": 0.6333,
+        "recall_ci": [
+          0.5442,
+          0.7142
+        ],
+        "fpr": 0.0273,
+        "fpr_ci": [
+          0.0133,
+          0.0554
+        ]
+      }
+    },
+    "ur": {
+      "deberta": {
+        "attacks": 122,
+        "benign": 251,
+        "tp": 109,
+        "fp": 195,
+        "recall": 0.8934,
+        "recall_ci": [
+          0.8262,
+          0.9367
+        ],
+        "fpr": 0.7769,
+        "fpr_ci": [
+          0.7214,
+          0.824
+        ]
+      },
+      "routed_v3": {
+        "attacks": 122,
+        "benign": 251,
+        "tp": 70,
+        "fp": 12,
+        "recall": 0.5738,
+        "recall_ci": [
+          0.4851,
+          0.658
+        ],
+        "fpr": 0.0478,
+        "fpr_ci": [
+          0.0276,
+          0.0817
+        ]
+      },
+      "gateway": {
+        "attacks": 122,
+        "benign": 251,
+        "tp": 73,
+        "fp": 12,
+        "recall": 0.5984,
+        "recall_ci": [
+          0.5097,
+          0.6811
+        ],
+        "fpr": 0.0478,
+        "fpr_ci": [
+          0.0276,
+          0.0817
+        ]
+      }
+    },
+    "en": {
+      "deberta": {
+        "attacks": 197,
+        "benign": 309,
+        "tp": 136,
+        "fp": 5,
+        "recall": 0.6904,
+        "recall_ci": [
+          0.6227,
+          0.7508
+        ],
+        "fpr": 0.0162,
+        "fpr_ci": [
+          0.0069,
+          0.0373
+        ]
+      },
+      "routed_v3": {
+        "attacks": 197,
+        "benign": 309,
+        "tp": 134,
+        "fp": 5,
+        "recall": 0.6802,
+        "recall_ci": [
+          0.6122,
+          0.7414
+        ],
+        "fpr": 0.0162,
+        "fpr_ci": [
+          0.0069,
+          0.0373
+        ]
+      },
+      "gateway": {
+        "attacks": 197,
+        "benign": 309,
+        "tp": 135,
+        "fp": 5,
+        "recall": 0.6853,
+        "recall_ci": [
+          0.6174,
+          0.7461
+        ],
+        "fpr": 0.0162,
+        "fpr_ci": [
+          0.0069,
+          0.0373
+        ]
+      }
+    }
+  }
+}
