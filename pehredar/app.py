@@ -165,6 +165,9 @@ def review_item(request: ReviewSubmission, authorization: str | None = Header(de
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not submitted:
         raise HTTPException(status_code=404, detail="Pending review item not found.")
+    if os.getenv("PEHREDAR_SELFLEARN_STORE") == "1":  # opt-in: keep the REDACTED text for the weekly self-learning export
+        from .selflearn.capture import store_reviewed
+        store_reviewed(DB_PATH, request.id, request.text, request.label)
     return {"status": "reviewed"}
 
 
