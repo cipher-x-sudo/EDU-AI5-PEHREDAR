@@ -44,6 +44,9 @@ def test_processed_schema_and_unique_ids():
             "dev_v2_threshold.jsonl",
             "train_v3.jsonl",
             "dev_v3.jsonl",
+            "train_v3_1.jsonl",                # train_v3 + noisy copies (scripts/build_v3_1_data.py)
+            "uci_heldout.jsonl",               # UCI benign slice for the v1.1 sweep (minimal schema)
+            "sweep_v1_1_scores.jsonl",         # v1.1 sweep score cache (ids + scores, no text)
         } or path.name.endswith(("_failures.jsonl", "_pending.jsonl", "_rejected_v3.jsonl", "_pre_v3.jsonl", "_rejected_labse.jsonl", "_pre_labse.jsonl", "_rejected_script.jsonl", "_gemini_pre.jsonl", "_gemini_rejected.jsonl", "_preds.jsonl")):  # _preds: eval_frozen per-row decisions
             continue
         for row in records(path):
