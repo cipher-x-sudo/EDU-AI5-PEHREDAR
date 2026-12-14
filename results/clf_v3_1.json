@@ -1,0 +1,144 @@
+{
+  "epochs": {
+    "models/clf_v3_1_e1": {
+      "epoch": 1,
+      "threshold": 0.6319915056228638,
+      "dev_recall_at_2pct_fpr": 0.8364,
+      "dev_attacks": 2647,
+      "dev_per_lang_fpr": {
+        "en": {
+          "fp": 23,
+          "benign": 2330,
+          "fpr": 0.0099,
+          "ci": [
+            0.0066,
+            0.0148
+          ]
+        },
+        "roman_ur": {
+          "fp": 18,
+          "benign": 936,
+          "fpr": 0.0192,
+          "ci": [
+            0.0122,
+            0.0302
+          ]
+        },
+        "ur": {
+          "fp": 48,
+          "benign": 943,
+          "fpr": 0.0509,
+          "ci": [
+            0.0386,
+            0.0668
+          ]
+        },
+        "mixed": {
+          "fp": 15,
+          "benign": 968,
+          "fpr": 0.0155,
+          "ci": [
+            0.0094,
+            0.0254
+          ]
+        }
+      },
+      "training_seconds_cumulative": 973,
+      "peak_vram_gb": 5.24
+    },
+    "models/clf_v3_1_e2": {
+      "epoch": 2,
+      "threshold": 0.978040337562561,
+      "dev_recall_at_2pct_fpr": 0.8685,
+      "dev_attacks": 2647,
+      "dev_per_lang_fpr": {
+        "en": {
+          "fp": 18,
+          "benign": 2330,
+          "fpr": 0.0077,
+          "ci": [
+            0.0049,
+            0.0122
+          ]
+        },
+        "roman_ur": {
+          "fp": 36,
+          "benign": 936,
+          "fpr": 0.0385,
+          "ci": [
+            0.0279,
+            0.0528
+          ]
+        },
+        "ur": {
+          "fp": 26,
+          "benign": 943,
+          "fpr": 0.0276,
+          "ci": [
+            0.0189,
+            0.0401
+          ]
+        },
+        "mixed": {
+          "fp": 24,
+          "benign": 968,
+          "fpr": 0.0248,
+          "ci": [
+            0.0167,
+            0.0366
+          ]
+        }
+      },
+      "training_seconds_cumulative": 1884,
+      "peak_vram_gb": 5.24
+    },
+    "models/clf_v3_1_e3": {
+      "epoch": 3,
+      "threshold": 0.5368407964706421,
+      "dev_recall_at_2pct_fpr": 0.8648,
+      "dev_attacks": 2647,
+      "dev_per_lang_fpr": {
+        "en": {
+          "fp": 18,
+          "benign": 2330,
+          "fpr": 0.0077,
+          "ci": [
+            0.0049,
+            0.0122
+          ]
+        },
+        "roman_ur": {
+          "fp": 34,
+          "benign": 936,
+          "fpr": 0.0363,
+          "ci": [
+            0.0261,
+            0.0503
+          ]
+        },
+        "ur": {
+          "fp": 30,
+          "benign": 943,
+          "fpr": 0.0318,
+          "ci": [
+            0.0224,
+            0.0451
+          ]
+        },
+        "mixed": {
+          "fp": 22,
+          "benign": 968,
+          "fpr": 0.0227,
+          "ci": [
+            0.0151,
+            0.0342
+          ]
+        }
+      },
+      "training_seconds_cumulative": 3260,
+      "peak_vram_gb": 5.24
+    }
+  },
+  "best": "models/clf_v3_1_e2",
+  "rule": "highest dev_v3 recall at 2% dev benign FPR (run_v3_evaluation.choose_epoch, as for v3)"
+}
