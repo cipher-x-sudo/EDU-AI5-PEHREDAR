@@ -21,11 +21,15 @@ class Thresholds(BaseModel):
 
 
 class L2Policy(BaseModel):
-    # routed: en -> DeBERTa, other languages -> the XLM-R classifier; deberta / xlmr: one model; max: both
-    mode: Literal["routed", "deberta", "xlmr", "max"] = "routed"
+    # routed: en -> DeBERTa, other languages -> the XLM-R classifier; deberta / xlmr: one model; max: both;
+    # script: Urdu-script text -> XLM-R, Latin -> DeBERTa; script_max: Urdu-script -> XLM-R, en -> DeBERTa,
+    # other Latin -> both (attack if either is over its threshold)
+    mode: Literal["routed", "deberta", "xlmr", "max", "script", "script_max"] = "routed"
     # Threshold for the XLM-R (non-English) path; None = the model's training_report.json threshold.
     # Must match the model in PEHREDAR_L2_XLMR_DIR (chosen on dev, see results/clf_v3_recal.md).
     xlmr_threshold: float | None = Field(default=None, gt=0, lt=1)
+    # Apply the Roman-Urdu chat-spelling normalizer (pehredar.normalize_ru) to the text given to langid and L2 only.
+    normalize_ru: bool = False
 
     @field_validator("mode", mode="before")
     @classmethod

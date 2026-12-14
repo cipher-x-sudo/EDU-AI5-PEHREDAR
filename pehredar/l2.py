@@ -2,6 +2,7 @@
 
 routed (default): en -> ProtectAI DeBERTa; roman_ur / mixed / ur / other -> the Pehredar XLM-R classifier ("xlmr",
 PEHREDAR_L2_XLMR_DIR, default models/clf_v3_e3). deberta / xlmr: always that model. max: both models, attack if either is over its own threshold.
+script: Urdu-script text -> xlmr, Latin -> deberta. script_max: Urdu-script -> xlmr, en -> deberta, other Latin -> both.
 If the routed model failed to load, the other one is used (tag l2_fallback). If none is loaded,
 score() raises L2Unavailable and the gateway fails closed (503).
 Models are loaded once by load() at startup; torch/transformers are imported only there."""
@@ -14,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-MODES = ("routed", "deberta", "xlmr", "max")
+MODES = ("routed", "deberta", "xlmr", "max", "script", "script_max")
 DEBERTA_NAME = "protectai/deberta-v3-base-prompt-injection-v2"
 DEBERTA_THRESHOLD = 0.5
 
@@ -92,8 +93,17 @@ class L2:
             raise ValueError(f"unknown l2 mode {mode}")
         if not self.models:
             raise L2Unavailable("no L2 model loaded")
-        wanted = ["deberta", "xlmr"] if mode == "max" else [mode] if mode in ("deberta", "xlmr") else \
-                 ["deberta" if lang == "en" else "xlmr"]
+        from .langid import URDU_SCRIPT
+        if mode == "max":
+            wanted = ["deberta", "xlmr"]
+        elif mode in ("deberta", "xlmr"):
+            wanted = [mode]
+        elif mode in ("script", "script_max") and URDU_SCRIPT.search(text):
+            wanted = ["xlmr"]
+        elif mode == "script" or lang == "en":
+            wanted = ["deberta"]
+        else:
+            wanted = ["deberta", "xlmr"] if mode == "script_max" else ["xlmr"]
         used = [m for m in wanted if m in self.models]
         tags = []
         if not used:

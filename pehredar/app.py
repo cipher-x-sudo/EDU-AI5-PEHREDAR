@@ -14,6 +14,7 @@ import httpx
 from fastapi import FastAPI, HTTPException, Header
 from pydantic import BaseModel, Field
 from .normalizer import normalize_text
+from .normalize_ru import normalize_ru
 from .langid import detect_lang
 from .rules import score_rules
 from .output_guard import check_output
@@ -177,12 +178,14 @@ def inspect_text(text: str, session_id: str | None = None, record: bool = True) 
     risk = rules_risk
     scores = {"rules": rules_risk}
     latencies = {"normalization": round(normalization_ms, 3), "rules": round(rules_ms, 3)}
-    language, language_prob = detect_lang(normalized)
+    # langid and L2 see the Roman-Urdu-normalized text if the policy says so; everything else keeps the L0 text
+    l2_text = normalize_ru(normalized) if POLICY.l2.normalize_ru else normalized
+    language, language_prob = detect_lang(l2_text)
     scores["langid_prob"] = round(language_prob, 4)
     if L2_MODELS is not None:
         started = time.perf_counter()
         try:
-            l2 = L2_MODELS.score(normalized, language, POLICY.l2.mode, {"xlmr": POLICY.l2.xlmr_threshold})
+            l2 = L2_MODELS.score(l2_text, language, POLICY.l2.mode, {"xlmr": POLICY.l2.xlmr_threshold})
         except L2Unavailable as exc:
             raise HTTPException(status_code=503, detail="L2 classifier is unavailable.") from exc
         latencies["l2"] = round((time.perf_counter() - started) * 1000, 3)
