@@ -1,0 +1,20 @@
+# Customer chat demo (Part B). Talks to the gateway and, for the side-by-side demo, to the same Ollama model directly.
+#   docker compose -f compose.yaml -f compose.chat.yaml --profile gpu --profile chat up -d gateway-gpu chat
+# then open http://127.0.0.1:8200 (add ?compare=1 for the bare-vs-Pehredar split).
+services:
+  chat:
+    profiles: [chat]
+    build:
+      context: .
+      target: chat
+    env_file:
+      - .env                      # PEHREDAR_CANARY: same marker the gateway uses; masked before it reaches the browser
+    environment:
+      PEHREDAR_GATEWAY_URL: http://gateway-gpu:8000
+      PEHREDAR_UPSTREAM_URL: http://ollama:11434/v1
+    ports:
+      - "127.0.0.1:8200:8200"
+    volumes:
+      - ./config:/app/config:ro   # pehredar/__init__ imports the gateway module, which reads the policy (loads no model)
+      - ./chat:/app/chat:ro       # the UI, so edits show without a rebuild
+    restart: unless-stopped

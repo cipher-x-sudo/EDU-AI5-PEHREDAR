@@ -38,6 +38,11 @@ COPY admin ./admin
 EXPOSE 8100
 CMD ["uvicorn", "pehredar.admin_api:app", "--host", "0.0.0.0", "--port", "8100"]
 
+FROM gateway AS chat
+COPY chat ./chat
+EXPOSE 8200
+CMD ["uvicorn", "pehredar.chat_api:app", "--host", "0.0.0.0", "--port", "8200"]
+
 FROM gateway AS data
 COPY scripts ./scripts
 RUN --mount=type=cache,target=/root/.cache/pip pip install --timeout 300 --retries 10 ".[data]"
