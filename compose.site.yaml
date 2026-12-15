@@ -1,0 +1,12 @@
+# Marketing website (Part C): static files only, served by nginx. Needs nothing else running.
+#   docker compose -f compose.yaml -f compose.site.yaml --profile site up -d site
+# then open http://127.0.0.1:5191
+services:
+  site:
+    profiles: [site]
+    image: nginx:stable
+    ports:
+      - "127.0.0.1:5191:80"
+    volumes:
+      - ./site:/usr/share/nginx/html:ro   # edits show on reload, no rebuild
+    restart: unless-stopped
