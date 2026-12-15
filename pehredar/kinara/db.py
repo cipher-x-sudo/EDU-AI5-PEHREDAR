@@ -129,8 +129,7 @@ def init_db() -> None:
     con = connect()
     try:
         con.executescript(SCHEMA)
-        if con.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
-            seed.demo(con)
+        seed.ensure(con)  # seeds missing synthetic demo customers; no-op for existing ones
     finally:
         con.close()
 

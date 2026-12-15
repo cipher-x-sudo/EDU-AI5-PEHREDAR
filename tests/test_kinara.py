@@ -208,6 +208,21 @@ def test_passwords_and_pins_are_hashed(client, tmp_path):
     assert not bank_auth.verify_secret("wrong", row["password_key"], row["password_salt"])
 
 
+def test_third_demo_customer_sana_is_seeded_and_reseeding_is_idempotent(client):
+    bank_db.init_db()  # running it again must not duplicate customers
+    login(client, "sana@kinara.demo")
+    home = client.get("/api/home").json()
+    assert home["profile"]["name"] == "Sana Tariq"
+    assert home["accounts"][0]["balance_paisa"] == 26_630_000  # Rs 266,300.00
+    assert home["cards"][0]["last4"] == "6042"
+    assert {b["biller"] for b in home["bills"]} == {"K-Electric", "Jazz"}
+
+    ayesha = TestClient(chat_api.app)
+    login(ayesha)
+    sana_payee = next(p for p in ayesha.get("/api/home").json()["beneficiaries"] if p["name"] == "Sana Tariq")
+    assert sana_payee["bank"] == "Kinara Bank" and sana_payee["last4"] == "1234"
+
+
 def test_third_party_questions_are_detected_and_refused(client):
     login(client)
     con = bank_db.connect()
