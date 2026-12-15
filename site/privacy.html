@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Privacy policy (draft) · Pehredar</title>
+<link rel="icon" href="img/mark.svg">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="legal">
+  <a class="legal-back" href="index.html">Back to Pehredar</a>
+  <p class="draft" role="note">Draft for legal review. Text in [brackets] is not filled in yet. Do not publish as is.</p>
+  <h1>Privacy policy</h1>
+  <p>Effective [Effective date]. This policy is published by [Legal entity] ("we"). Contact: [Contact email].</p>
+
+  <h2>This website</h2>
+  <p>This page is a static website. It sets no cookies, runs no analytics and has no forms. Its fonts and images are served from the same place as the page, so opening it sends no requests to other companies. [Hosting provider] may keep standard server logs, such as IP address and time of request, for [Retention period].</p>
+
+  <h2>The Pehredar software</h2>
+  <p>Pehredar runs on your own computer, in Docker. We do not receive any data from it. What it stores stays in a database on that computer:</p>
+  <ul>
+    <li>For each checked request: the time, the decision, the layer scores, the detected language, the latency and a SHA-256 hash of the text. The text itself is not stored.</li>
+    <li>Requests that are warned go to a review queue that also keeps only the hash, unless the person running it switches on redacted text capture.</li>
+    <li>Review labels and retrain approvals record the name of the reviewer who made them.</li>
+  </ul>
+  <p>The person or company that runs Pehredar decides who can see this database and how long it is kept. If you use an app protected by Pehredar, ask that app's operator about your data.</p>
+
+  <h2>Third parties</h2>
+  <p>The setup commands download models from Ollama and Hugging Face. Those downloads are covered by those services' own policies. Pehredar does not send your requests to them.</p>
+
+  <h2>Your rights</h2>
+  <p>[Rights that apply in your jurisdiction, and how to use them.]</p>
+
+  <h2>Changes</h2>
+  <p>We will post any change on this page with a new effective date.</p>
+</main>
+</body>
+</html>

@@ -92,6 +92,7 @@ function render() {
   ({ overview: pageOverview, log: pageLog, review: pageReview, metrics: pageMetrics, selflearn: pageSelflearn })[state.page]();
 }
 const page = () => document.getElementById('page');
+const skel = (label, table) => `<div class="skel" role="status" aria-label="${label}">${table ? '<i class="line"></i>'.repeat(8) : '<div class="skel-row"><i></i><i></i><i></i><i></i></div><i class="tall"></i>'}</div>`;
 
 // ---------------------------------------------------------------- login
 function renderLogin(error = '') {
@@ -197,7 +198,7 @@ function latencyChart(rows) {
     <span class="x" style="left:40px">${esc(when(pts[0].r.created_at))}</span><span class="x" style="right:0">${esc(when(pts.at(-1).r.created_at))}</span></div>`;
 }
 async function pageOverview() {
-  page().innerHTML = '<p class="loading">Loading the overview…</p>';
+  page().innerHTML = skel('Loading the overview…');
   let log, m;
   try { [log, m] = await Promise.all([api('/api/log?limit=20'), api('/api/metrics')]); } catch (e) { page().innerHTML = errorBlock(e); return; }
   const { counts, rows } = log, all = counts.allow + counts.warn + counts.block;
@@ -245,7 +246,7 @@ async function loadLog(more = false) {
   state.log = d;
 }
 async function pageLog() {
-  page().innerHTML = '<p class="loading">Loading the request log…</p>';
+  page().innerHTML = skel('Loading the request log…', 1);
   try { await loadLog(); } catch (e) { page().innerHTML = errorBlock(e); return; }
   drawLog();
   timer = setInterval(async () => {
@@ -301,7 +302,7 @@ const errorBlock = (e) => `<div class="empty"><p class="error">${esc(e.message)}
 
 // ---------------------------------------------------------------- page: review queue
 async function pageReview() {
-  page().innerHTML = '<p class="loading">Loading the review queue…</p>';
+  page().innerHTML = skel('Loading the review queue…', 1);
   try { state.review = await api('/api/review'); } catch (e) { page().innerHTML = errorBlock(e); return; }
   state.pending = state.review.pending.length;
   for (const link of document.querySelectorAll('.side-link[href="/review"], .bell')) {
@@ -409,7 +410,7 @@ const rate = (g, kind) => g && (kind === 'recall' ? { rate: g.recall, ci: g.reca
 const frac = (m) => (m ? `${nf(3).format(m.rate)} (${m.k}/${m.n}) [${nf(3).format(m.ci[0])}–${nf(3).format(m.ci[1])}]` : '—');
 
 async function pageMetrics() {
-  page().innerHTML = '<p class="loading">Loading results…</p>';
+  page().innerHTML = skel('Loading results…');
   try { state.metrics = await api('/api/metrics'); } catch (e) { page().innerHTML = errorBlock(e); return; }
   const m = state.metrics, c = m.canary, g = c?.gateway;
   const human = m.human_v2 || {};
@@ -451,7 +452,7 @@ async function pageMetrics() {
 
 // ---------------------------------------------------------------- page: self-learning
 async function pageSelflearn() {
-  page().innerHTML = '<p class="loading">Loading weekly reports…</p>';
+  page().innerHTML = skel('Loading weekly reports…');
   try { state.sl = await api('/api/selflearn'); } catch (e) { page().innerHTML = errorBlock(e); return; }
   const reps = state.sl.reports, r = reps[0];
   const cell = (x) => (x && x.n ? `${nf(3).format(x.rate)} (${x.k}/${x.n})` : '—');
