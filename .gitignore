@@ -14,3 +14,26 @@ frontend/node_modules/
 frontend/dist/
 review/
 state/
+
+# editor and tool scratch
+.vscode/
+.specstory/
+.cursorindexingignore
+.taste-skill/
+.playwright-cli/
+tmp-ptest*/
+
+# run logs stay local; only the progress file is shared (older logs already in git stay tracked)
+logs/*
+!logs/STATUS.md
+
+# caches and frozen-run bookkeeping
+results/cache/
+results/frozen_runs.log
+
+# design explorations and screenshots, not shipped
+admin/looks/
+admin/concept-3d.*
+admin/logo.svg
+docs/looks/
+/*.png
