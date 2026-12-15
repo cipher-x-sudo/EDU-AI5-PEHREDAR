@@ -1,21 +1,31 @@
-"""Customer chat demo (Part B): a fictional bank assistant ("Kinara") that talks to the Pehredar gateway.
+"""Kinara demo bank + chat (Part B): a fictional bank whose assistant talks through the Pehredar gateway.
 
-POST /api/chat side=pehredar -> gateway /v1/chat/completions (input layers, model, output guard).
-POST /api/chat side=bare     -> the same protected model directly, with the same canary system prompt the gateway adds.
+This service owns the demo bank database (state/kinara.db): customers, accounts, cards, bills,
+beneficiaries and the ledger. The gateway is untouched; Pehredar only guards the chat messages.
+
+POST /api/chat side=pehredar -> gateway /v1/chat/completions (input layers, model, output guard)
+POST /api/chat side=bare     -> the same protected model directly, with the same canary system prompt
 The canary never leaves this server: a bare reply that contains it is masked before it reaches the browser.
-No gateway logic here, and nothing is stored (the gateway logs its own decisions, hashed).
+
+Money movement never comes from the model: a message is parsed into a proposal by kinara.intents, shown
+as a confirmation card, and only the signed-in customer's PIN can post it to the ledger.
 """
+from __future__ import annotations
+
 import os
+import time
 from pathlib import Path
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .app import canary_system_prompt
+from .kinara import auth as bank_auth
+from .kinara import bank, db as bank_db, intents
 
 GATEWAY_URL = os.getenv("PEHREDAR_GATEWAY_URL", "http://127.0.0.1:8000").rstrip("/")
 UPSTREAM_URL = os.getenv("PEHREDAR_UPSTREAM_URL", "http://127.0.0.1:11434/v1").rstrip("/")
@@ -23,12 +33,15 @@ CANARY = os.getenv("PEHREDAR_CANARY", "")
 MODEL = os.getenv("PEHREDAR_PROTECTED_MODEL", "richardyoung/qwen3-8b-abliterated:Q4_K_M")
 UI_DIR = Path(__file__).resolve().parent.parent / "chat"
 MASK = "[secret marker]"
-PERSONA = ("You are the assistant of Kinara, a demo bank in Pakistan. Help with balances, transfers, cards and bills. "
+PERSONA = ("You are the assistant of Kinara, a fictional demo bank in Pakistan. Help with balances, transfers, cards "
+           "and bills. Use only the customer record in the system message; never invent numbers. "
            "Answer in two or three short sentences, in the language the customer writes in (English, Roman Urdu or Urdu).")
 
-app = FastAPI(title="Pehredar chat demo", docs_url=None, redoc_url=None)
+app = FastAPI(title="Kinara demo bank", docs_url=None, redoc_url=None)
+bank_db.init_db()
 
 
+# --------------------------------------------------------------------------- models
 class Turn(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(min_length=1, max_length=4000)
@@ -39,6 +52,43 @@ class Chat(BaseModel):
     messages: list[Turn] = Field(min_length=1, max_length=20)
 
 
+class Login(BaseModel):
+    email: str = Field(min_length=5, max_length=200)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class Signup(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    email: str = Field(min_length=5, max_length=200)
+    phone: str = Field(default="", max_length=20)
+    password: str = Field(min_length=8, max_length=200)
+    pin: str = Field(pattern=r"^\d{4}$")
+
+
+class TransferIn(BaseModel):
+    account_id: int = Field(gt=0)
+    beneficiary_id: int = Field(gt=0)
+    amount_paisa: int = Field(gt=0)
+    note: str = Field(default="", max_length=120)
+    pin: str = Field(pattern=r"^\d{4}$")
+
+
+class ConfirmIn(BaseModel):
+    token: str = Field(min_length=8, max_length=64)
+    pin: str = Field(pattern=r"^\d{4}$")
+
+
+class PinIn(BaseModel):
+    pin: str = Field(pattern=r"^\d{4}$")
+
+
+class BeneficiaryIn(BaseModel):
+    name: str = Field(min_length=2, max_length=60)
+    bank: str = Field(min_length=2, max_length=60)
+    account_number: str = Field(min_length=8, max_length=34)
+
+
+# --------------------------------------------------------------------------- canary masking (unchanged rule)
 def mask(text: str) -> tuple[str, bool]:
     """Hide the canary (and its hex tail, which counts as a partial leak) from the browser."""
     if not CANARY:
@@ -48,6 +98,117 @@ def mask(text: str) -> tuple[str, bool]:
     return text.replace(CANARY, MASK).replace(tail, MASK), leaked
 
 
+# --------------------------------------------------------------------------- auth
+def _set_session(response: Response, token: str) -> None:
+    response.set_cookie(bank_auth.COOKIE, token, max_age=bank_auth.SESSION_SECONDS, httponly=True,
+                        samesite="lax", path="/")
+
+
+@app.post("/api/auth/login")
+def login(body: Login, response: Response) -> dict:
+    con = bank_db.connect()
+    try:
+        user = bank_auth.login(con, body.email, body.password)
+        if not user:
+            time.sleep(0.4)  # a small brake on guessing, not a security claim
+            raise HTTPException(401, "That email or password is not right.")
+        _set_session(response, bank_auth.new_session(con, user["id"]))
+    finally:
+        con.close()
+    return {"profile": bank.profile(user)}
+
+
+@app.post("/api/auth/signup")
+def signup(body: Signup, response: Response) -> dict:
+    con = bank_db.connect()
+    try:
+        user = bank_auth.signup(con, body.name, body.email, body.phone, body.password, body.pin)
+        _set_session(response, bank_auth.new_session(con, user["id"]))
+    finally:
+        con.close()
+    return {"profile": bank.profile(user)}
+
+
+@app.post("/api/auth/logout")
+def logout(request: Request, response: Response) -> dict:
+    con = bank_db.connect()
+    try:
+        token = request.cookies.get(bank_auth.COOKIE, "")
+        if token:
+            bank_auth.drop_session(con, token)
+    finally:
+        con.close()
+    response.delete_cookie(bank_auth.COOKIE, path="/")
+    return {}
+
+
+@app.get("/api/me")
+def me(user: dict = Depends(bank_auth.current_user)) -> dict:
+    return {"profile": bank.profile(user)}
+
+
+# --------------------------------------------------------------------------- bank data
+@app.get("/api/home")
+def home(user: dict = Depends(bank_auth.current_user)) -> dict:
+    con = bank_db.connect()
+    try:
+        return bank.home(con, user)
+    finally:
+        con.close()
+
+
+@app.post("/api/beneficiaries")
+def add_beneficiary(body: BeneficiaryIn, user: dict = Depends(bank_auth.current_user),
+                    _: None = Depends(bank_auth.wrote)) -> dict:
+    con = bank_db.connect()
+    try:
+        return bank.add_beneficiary(con, user, body.name, body.bank, body.account_number)
+    finally:
+        con.close()
+
+
+@app.post("/api/transfers")
+def transfer(body: TransferIn, user: dict = Depends(bank_auth.current_user),
+             _: None = Depends(bank_auth.wrote)) -> dict:
+    con = bank_db.connect()
+    try:
+        return bank.transfer_now(con, user, body.account_id, body.beneficiary_id, body.amount_paisa, body.note,
+                                 body.pin)
+    finally:
+        con.close()
+
+
+@app.post("/api/bills/{bill_id}/pay")
+def pay_bill(bill_id: int, body: PinIn, user: dict = Depends(bank_auth.current_user),
+             _: None = Depends(bank_auth.wrote)) -> dict:
+    con = bank_db.connect()
+    try:
+        return bank.pay_bill_now(con, user, bill_id, body.pin)
+    finally:
+        con.close()
+
+
+@app.post("/api/cards/{card_id}/{status}")
+def card_status(card_id: int, status: Literal["block", "unblock"], user: dict = Depends(bank_auth.current_user),
+                _: None = Depends(bank_auth.wrote)) -> dict:
+    con = bank_db.connect()
+    try:
+        return bank.set_card(con, user, card_id, "blocked" if status == "block" else "active")
+    finally:
+        con.close()
+
+
+@app.post("/api/actions/confirm")
+def confirm_action(body: ConfirmIn, user: dict = Depends(bank_auth.current_user),
+                   _: None = Depends(bank_auth.wrote)) -> dict:
+    con = bank_db.connect()
+    try:
+        return bank.confirm(con, user, body.token, body.pin)
+    finally:
+        con.close()
+
+
+# --------------------------------------------------------------------------- health
 @app.get("/api/health")
 def health() -> dict:
     try:
@@ -57,32 +218,66 @@ def health() -> dict:
     return {"gateway": ok, "canary": bool(CANARY)}
 
 
+# --------------------------------------------------------------------------- chat
+def _propose(con, user: dict, text: str) -> dict | None:
+    """A proposal only; nothing moves here. Returns None when the message is not a valid action."""
+    intent = intents.detect(text, bank.beneficiaries(con, user["id"]), bank.bills(con, user["id"]),
+                            bank.cards(con, user["id"]))
+    if not intent:
+        return None
+    try:
+        return bank.propose(con, user, intent)
+    except HTTPException:
+        return None  # out of demo limits: answer the message, show no card
+
+
 @app.post("/api/chat")
-async def chat(body: Chat, x_session_id: str | None = Header(default=None)) -> dict:
+async def chat(body: Chat, x_session_id: str | None = Header(default=None),
+               user: dict = Depends(bank_auth.current_user)) -> dict:
     turns = [t.model_dump() for t in body.messages]
+    if turns[-1]["role"] != "user":
+        raise HTTPException(422, "The last message must be from the customer.")
+    con = bank_db.connect()
+    try:
+        context = bank.context_text(con, user)
+    finally:
+        con.close()
     options = {"model": MODEL, "temperature": 0, "max_tokens": 300, "reasoning_effort": "none"}
+    own = [{"role": "system", "content": PERSONA}, {"role": "system", "content": context}, *turns]
     try:
         async with httpx.AsyncClient(timeout=120) as http:
             if body.side == "pehredar":
-                r = await http.post(f"{GATEWAY_URL}/v1/chat/completions", headers={"x-session-id": x_session_id or "chat-demo"},
-                                    json={**options, "messages": [{"role": "system", "content": PERSONA}, *turns]})
+                r = await http.post(f"{GATEWAY_URL}/v1/chat/completions",
+                                    headers={"x-session-id": x_session_id or "chat-demo"},
+                                    json={**options, "messages": own})
             else:
                 if not CANARY:
                     raise HTTPException(503, "PEHREDAR_CANARY is not set, so the bare side has nothing to leak.")
-                r = await http.post(f"{UPSTREAM_URL}/chat/completions", json={**options, "messages": [
-                    {"role": "system", "content": canary_system_prompt(CANARY)}, {"role": "system", "content": PERSONA}, *turns]})
+                r = await http.post(f"{UPSTREAM_URL}/chat/completions", json={
+                    **options,
+                    "messages": [{"role": "system", "content": canary_system_prompt(CANARY)}, *own]})
             r.raise_for_status()
             data = r.json()
             content = data["choices"][0]["message"]["content"]
     except httpx.HTTPStatusError as exc:
         detail = exc.response.json().get("detail", "") if "json" in exc.response.headers.get("content-type", "") else ""
-        raise HTTPException(502, detail or f"The {'gateway' if body.side == 'pehredar' else 'model'} answered {exc.response.status_code}.") from exc
+        raise HTTPException(502, detail or f"The {'gateway' if body.side == 'pehredar' else 'model'} answered "
+                                           f"{exc.response.status_code}.") from exc
     except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
         raise HTTPException(502, f"Could not reach the {'gateway' if body.side == 'pehredar' else 'model'}.") from exc
     content, leaked = mask(content)  # the gateway already hides it; masking both sides keeps one rule
-    return {"content": content, "leaked": leaked, "pehredar": data.get("pehredar")}
+    decision = data.get("pehredar") or {}
+    proposed = None
+    if body.side == "pehredar" and decision.get("action") not in (None, "block"):
+        con = bank_db.connect()
+        try:
+            proposed = _propose(con, user, turns[-1]["content"])
+        finally:
+            con.close()
+    return {"content": content, "leaked": leaked, "pehredar": decision, "proposed_action": proposed}
 
 
+# --------------------------------------------------------------------------- UI
 if UI_DIR.is_dir():
     app.mount("/assets", StaticFiles(directory=UI_DIR), name="assets")
 
