@@ -20,6 +20,8 @@ services:
       target: gateway
     env_file:
       - .env
+    ports:
+      - "0.0.0.0:8000:8000"   # LAN: apps on this network call the firewall here; admin routes still need the token
     environment:
       PEHREDAR_UPSTREAM_URL: http://ollama:11434/v1
       PEHREDAR_DB_PATH: /state/pehredar.db
@@ -42,6 +44,8 @@ services:
       target: gateway-gpu
     env_file:
       - .env
+    ports:
+      - "0.0.0.0:8000:8000"   # LAN: apps on this network call the firewall here; admin routes still need the token
     environment:
       PEHREDAR_UPSTREAM_URL: http://ollama:11434/v1
       PEHREDAR_DB_PATH: /state/pehredar.db

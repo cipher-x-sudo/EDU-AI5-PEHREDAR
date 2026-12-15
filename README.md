@@ -15,7 +15,7 @@ docker compose exec ollama ollama pull hf.co/QuantFactory/Qwen3Guard-Gen-0.6B-GG
 docker compose run --rm --build tests
 ```
 
-The canary is stored in `.env`, which is ignored by Git. Ollama models and gateway logs use Docker volumes. The gateway listens on `127.0.0.1:8000`.
+The canary is stored in `.env`, which is ignored by Git. Ollama models and gateway logs use Docker volumes. The gateway listens on port 8000 on every interface: `http://127.0.0.1:8000` on this machine, `http://<this-machine-LAN-IP>:8000` from the LAN. Chat calls need no token; policy and review routes need the admin token.
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8000/health
@@ -59,7 +59,7 @@ The review endpoints require `Authorization: Bearer <PEHREDAR_ADMIN_TOKEN>` from
 
 `GET /v1/policy` shows the active policy; `PUT /v1/policy` validates and persists a policy with the same admin token. `GET /v1/models` lists versioned classifier directories and the active classifier. The gateway records language, component scores, and per-layer latency with hashed text.
 
-Start the local read-only dashboard with `docker compose --profile dashboard up -d --build dashboard` and open `http://127.0.0.1:8501`. It shows decision counts, recent hashes, and pending review count.
+Start the read-only dashboard with `docker compose --profile dashboard up -d --build dashboard` and open it through the one-port front (see "All UIs on one port") at `http://127.0.0.1:8080/dashboard/`. It shows decision counts, recent hashes, and pending review count.
 
 Run a labeled local attack set with `python -m scripts.run_local_attacks data/processed/attacks.jsonl data/processed/local_scan.json`. The runner accepts only `localhost` or `127.0.0.1` and writes IDs and outcomes without prompt text.
 
