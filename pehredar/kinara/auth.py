@@ -16,6 +16,8 @@ from . import db
 
 COOKIE = "kinara_session"
 SESSION_SECONDS = 7 * 24 * 3600
+PIN_FAILS = 5              # wrong PINs in a row before the lock
+PIN_LOCK_SECONDS = 15 * 60
 SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1, "dklen": 32}
 EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,180}\.[A-Za-z]{2,}$")
 PHONE = re.compile(r"^(?:\+92|0)3\d{2}-?\d{7}$")
@@ -152,5 +154,17 @@ def signup(con: sqlite3.Connection, name: str, email: str, phone: str, password:
 
 
 def verify_pin(con: sqlite3.Connection, user_id: int, pin: str) -> bool:
+    """Every PIN check goes through here, so the lockout covers the chat card and the direct forms alike."""
+    lock = con.execute("SELECT locked_until FROM pin_lockouts WHERE user_id = ?", (user_id,)).fetchone()
+    wait = (lock["locked_until"] - int(time.time())) if lock else 0
+    if wait > 0:
+        raise HTTPException(429, f"Too many wrong PINs. Try again in {-(-wait // 60)} min.")
     row = con.execute("SELECT pin_key, pin_salt FROM users WHERE id = ?", (user_id,)).fetchone()
-    return bool(row) and verify_secret(pin, row["pin_key"], row["pin_salt"])
+    if row and verify_secret(pin, row["pin_key"], row["pin_salt"]):
+        con.execute("DELETE FROM pin_lockouts WHERE user_id = ?", (user_id,))
+        return True
+    con.execute("INSERT INTO pin_lockouts(user_id, failures) VALUES (?, 1) "
+                "ON CONFLICT(user_id) DO UPDATE SET failures = failures + 1", (user_id,))
+    con.execute("UPDATE pin_lockouts SET failures = 0, locked_until = ? WHERE user_id = ? AND failures >= ?",
+                (int(time.time()) + PIN_LOCK_SECONDS, user_id, PIN_FAILS))
+    return False

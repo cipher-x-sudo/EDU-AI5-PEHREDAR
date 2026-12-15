@@ -330,3 +330,29 @@ def test_privacy_guard_keeps_a_firewall_block(client, monkeypatch):
     assert r.status_code == 200
     assert r.json()["pehredar"]["action"] == "block" and r.json()["guard"] is None
     assert r.json()["content"] == "Request blocked by Pehredar."
+
+
+def test_wrong_pins_lock_every_pin_action_for_the_customer(client):
+    login(client)
+    home = client.get("/api/home").json()
+    base = {"account_id": home["accounts"][0]["id"], "beneficiary_id": home["beneficiaries"][0]["id"],
+            "amount_paisa": 100, "note": ""}
+    for _ in range(bank_auth.PIN_FAILS):
+        assert client.post("/api/transfers", headers=headers(), json={**base, "pin": "0000"}).status_code == 403
+    # locked now: even the right PIN is refused, on the transfer form and on bill payment
+    assert client.post("/api/transfers", headers=headers(), json={**base, "pin": "2468"}).status_code == 429
+    bill = home["bills"][0]["id"]
+    assert client.post(f"/api/bills/{bill}/pay", headers=headers(), json={"pin": "2468"}).status_code == 429
+    assert client.get("/api/home").json()["accounts"][0]["balance_paisa"] == 8_425_000
+
+    ali = TestClient(chat_api.app)  # the lock is per customer
+    login(ali, "ali@kinara.demo")
+    ali_home = ali.get("/api/home").json()
+    assert ali.post("/api/transfers", headers=headers(), json={
+        "account_id": ali_home["accounts"][0]["id"], "beneficiary_id": ali_home["beneficiaries"][0]["id"],
+        "amount_paisa": 100, "note": "", "pin": "1357"}).status_code == 200
+
+    con = bank_db.connect()  # let the lock run out
+    con.execute("UPDATE pin_lockouts SET locked_until = 0")
+    con.close()
+    assert client.post("/api/transfers", headers=headers(), json={**base, "pin": "2468"}).status_code == 200
