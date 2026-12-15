@@ -61,6 +61,8 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   history.pushState(null, '', a.getAttribute('href'));
   route(); render();
+  scrollTo(0, 0);
+  document.getElementById('main')?.focus({ preventScroll: true });  // screen readers land on the new page
 });
 
 // ---------------------------------------------------------------- shell

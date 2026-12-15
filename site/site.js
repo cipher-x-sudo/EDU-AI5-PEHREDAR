@@ -23,3 +23,10 @@ document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', as
   catch { b.textContent = 'Select and copy'; }
   setTimeout(() => { b.textContent = 'Copy'; }, 1600);
 }));
+
+// menu for tablets and phones: toggles the section links, closes on pick or Escape
+const bar = document.querySelector('.nav'), menu = bar.querySelector('.menu-btn');
+const setMenu = (open) => { bar.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); menu.setAttribute('aria-label', open ? 'Close the menu' : 'Open the menu'); };
+menu.addEventListener('click', () => setMenu(!bar.classList.contains('open')));
+bar.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('open')) { setMenu(false); menu.focus(); } });

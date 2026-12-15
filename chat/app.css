@@ -150,3 +150,12 @@ body.comparing .bare-pane { display: flex; }
   .tally dd { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* structure: phones and touch */
+@media (max-width: 720px) {
+  .composer { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; }
+  .composer input { font-size: 16px; }
+  .demo, .tally dt { font-size: 12px; }
+  body.comparing .pane { height: 40svh; }
+}
+@media (pointer: coarse) { .chip { min-height: 44px; } }

@@ -303,3 +303,22 @@ textarea.input { min-height: 120px; resize: vertical; line-height: 20px; }
 .skel .line { height: 48px; }
 @keyframes skel { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .skel i { animation: none; } }
+
+/* structure: short screens, phones, touch */
+.side { overflow-y: auto; }
+.side-link { flex: none; }
+.trace, .trace-legend { grid-template-columns: repeat(4, minmax(0, 46px)); }
+@media (max-width: 760px) {
+  .app { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .side-link { flex: 1; font-size: 12px; }
+  .tabs { flex-wrap: wrap; overflow: visible; }
+  th:has(> .trace-legend), td:has(> .trace) { display: none; }
+  .input, textarea.input { font-size: 16px; }
+}
+@media (pointer: coarse) {
+  :root { --control-height: 44px; }
+  .btn.small, .tabs button { height: 44px; }
+  .icon-btn, .bell { width: 44px; height: 44px; }
+}
+.link { position: relative; }
+.link::after { content: ""; position: absolute; inset: -12px -4px; }
