@@ -1,6 +1,6 @@
 # Customer chat demo (Part B). Talks to the gateway and, for the side-by-side demo, to the same Ollama model directly.
 #   docker compose -f compose.yaml -f compose.chat.yaml --profile gpu --profile chat up -d gateway-gpu chat
-# then open http://127.0.0.1:8200 or from the LAN at http://<this-machine-LAN-IP>:8200 (add ?view=assistant&compare=1 for the bare-vs-Pehredar split).
+# then open http://127.0.0.1:8080/chat/ (or from the LAN http://<this-machine-LAN-IP>:8080/chat/; add ?view=assistant&compare=1 for the bare-vs-Pehredar split).
 services:
   chat:
     profiles: [chat]
@@ -14,7 +14,7 @@ services:
       PEHREDAR_UPSTREAM_URL: http://ollama:11434/v1
       PEHREDAR_BANK_DB_PATH: /state/kinara.db
     ports:
-      - "0.0.0.0:8200:8200"       # reachable on the LAN; local app stays at :8080/chat/
+      - "127.0.0.1:8200:8200"    # reached through the nginx front door on :8080/chat/ (same path locally and on the LAN)
     volumes:
       - ./config:/app/config:ro   # pehredar/__init__ imports the gateway module, which reads the policy (loads no model)
       - ./chat:/app/chat:ro       # the UI, so edits show without a rebuild

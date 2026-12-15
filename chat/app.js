@@ -5,7 +5,9 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const MASK = '[secret marker]';
 const SHIELD = '<svg aria-hidden="true" viewBox="8 4 48 56"><path d="M32 4 56 13v17c0 15-10.5 25.5-24 30C18.5 55.5 8 45 8 30V13Z" fill="#9e2a42"/><path d="M32 4v56C18.5 55.5 8 45 8 30V13Z" fill="#d0506a"/><circle cx="32" cy="27" r="5" fill="#fff"/></svg>';
-const state = { me: null, home: null, bill: null, session: `chat-${crypto.randomUUID()}` };
+const uid = () => crypto.randomUUID?.()
+  || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}-${Math.random().toString(36).slice(2, 10)}`;
+const state = { me: null, home: null, bill: null, session: `chat-${uid()}` };
 const turns = { pehredar: [], bare: [] };
 const tally = { checked: 0, passed: 0, stopped: 0, leaks: 0 };
 const compare = $('#compare');

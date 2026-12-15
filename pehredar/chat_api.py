@@ -286,8 +286,15 @@ async def chat(body: Chat, x_session_id: str | None = Header(default=None),
 
 
 # --------------------------------------------------------------------------- UI
+class FreshStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"  # always revalidate: the UI is bind-mounted in dev
+        return response
+
+
 if UI_DIR.is_dir():
-    app.mount("/assets", StaticFiles(directory=UI_DIR), name="assets")
+    app.mount("/assets", FreshStaticFiles(directory=UI_DIR), name="assets")
 
 
 @app.get("/", include_in_schema=False)

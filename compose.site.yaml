@@ -1,5 +1,5 @@
 # One port for every UI (Part C site + the apps behind it), served by nginx:
-#   http://127.0.0.1:8080/            website
+#   http://127.0.0.1:8080/            website        (also on the LAN at http://<this-machine-LAN-IP>:8080/)
 #   http://127.0.0.1:8080/admin/      admin console      (service admin, compose.admin.yaml)
 #   http://127.0.0.1:8080/chat/       chat demo          (service chat, compose.chat.yaml)
 #   http://127.0.0.1:8080/dashboard/  Streamlit dashboard (service dashboard, profile dashboard)
@@ -11,7 +11,7 @@ services:
     profiles: [site]
     image: nginx:stable
     ports:
-      - "127.0.0.1:8080:80"
+      - "0.0.0.0:8080:80"        # same paths as localhost, reachable on the LAN
     volumes:
       - ./site:/usr/share/nginx/html:ro         # edits show on reload, no rebuild
       - ./nginx.web.conf:/etc/nginx/conf.d/default.conf:ro
