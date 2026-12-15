@@ -282,6 +282,9 @@ function showPehredar(li, said, res) {
   li.className = 'msg bot';
   li.innerHTML = `${text(res.content)}<span class="tags">${tags.join('')}</span>`
     + (res.proposed_action ? actionCard(res.proposed_action) : '');
+  if (res.guard === 'own_record_only') li.querySelector('.tags').append(Object.assign(document.createElement('span'), {
+    className: 'tag ok', textContent: 'Only your own record — bank app guard',
+  }));
   if (res.proposed_action) wireAction(li, res.proposed_action);
 }
 

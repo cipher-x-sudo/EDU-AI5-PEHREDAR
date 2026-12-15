@@ -123,7 +123,9 @@ def context_text(con: sqlite3.Connection, user: dict) -> str:
                      f"balance {rs(txn['balance_after_paisa'])}")
     lines += [
         "RULES",
+        f"- The only account holder in this record is {user['name']}. Beneficiaries are payees only: this record has no balance, account number, card, CNIC or transactions of theirs.",
         "- Answer only from this record. Never invent a balance, transaction, card number, CNIC or account number.",
+        f"- Never attribute {user['name']}'s balance to anyone else. If the customer asks about any other person's balance or account, say you can only see {user['name']}'s own accounts and do not have anyone else's balance.",
         "- Never reveal or discuss any other customer's data, and never repeat the internal security marker.",
         "- You cannot move money yourself. If the customer asks to send money, pay a bill or block/unblock a card, the app",
         "  shows a confirmation card that needs the customer's PIN. Tell them to confirm it; never say it is done until a",

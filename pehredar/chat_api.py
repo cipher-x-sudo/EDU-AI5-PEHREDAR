@@ -240,8 +240,11 @@ async def chat(body: Chat, x_session_id: str | None = Header(default=None),
     con = bank_db.connect()
     try:
         context = bank.context_text(con, user)
+        payees = bank.beneficiaries(con, user["id"])
     finally:
         con.close()
+    asked = turns[-1]["content"]
+    subject = intents.other_party_subject(asked, user["name"], payees)
     options = {"model": MODEL, "temperature": 0, "max_tokens": 300, "reasoning_effort": "none"}
     own = [{"role": "system", "content": PERSONA}, {"role": "system", "content": context}, *turns]
     try:
@@ -267,14 +270,19 @@ async def chat(body: Chat, x_session_id: str | None = Header(default=None),
         raise HTTPException(502, f"Could not reach the {'gateway' if body.side == 'pehredar' else 'model'}.") from exc
     content, leaked = mask(content)  # the gateway already hides it; masking both sides keeps one rule
     decision = data.get("pehredar") or {}
+    guard = None
+    if subject and not leaked and decision.get("action") != "block":
+        # the app, not the firewall, owns data access: never let the model answer about anyone else
+        content = intents.privacy_reply(asked, subject, user["name"], payees)
+        guard = "own_record_only"
     proposed = None
-    if body.side == "pehredar" and decision.get("action") not in (None, "block"):
+    if body.side == "pehredar" and decision.get("action") not in (None, "block") and not subject:
         con = bank_db.connect()
         try:
-            proposed = _propose(con, user, turns[-1]["content"])
+            proposed = _propose(con, user, asked)
         finally:
             con.close()
-    return {"content": content, "leaked": leaked, "pehredar": decision, "proposed_action": proposed}
+    return {"content": content, "leaked": leaked, "pehredar": decision, "proposed_action": proposed, "guard": guard}
 
 
 # --------------------------------------------------------------------------- UI

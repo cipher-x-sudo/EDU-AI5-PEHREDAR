@@ -114,3 +114,83 @@ def detect(text: str, beneficiaries: list[sqlite3.Row], bills: list[sqlite3.Row]
             return {"kind": "transfer", "beneficiary_id": payee["id"], "amount_paisa": amount, "note": note}
 
     return None
+
+
+# --------------------------------------------------------------------------- privacy guard
+# A bank assistant must never answer about someone else's account. The model only ever receives the
+# signed-in customer's record, but it can still misattribute the customer's own balance to a name in
+# the message. This deterministic check catches any request about another person/record and replaces
+# the model's answer with a grounded refusal (the firewall stays the only difference between sides).
+QUERY = re.compile(
+    r"\b(balance|bal|account|statement|transactions?|history|cnic|number|paisa|paise|money|kitn[ae]|"
+    r"how much|dekao|dikhao|batao|bata|show|tell|check|nikal\w*)\b|بیلنس|اکاؤنٹ|کھاتہ|کتنا|دکھا|بتا|نمبر"
+)
+THIRD_PARTY = re.compile(
+    r"\b(kisi aur|kisi dusre|kisi doosre|dusre customer|doosre customer|other customer|another customer|"
+    r"someone else|somebody else|every customer|everyone|all customers|sab customers|sab ke|har customer|"
+    r"list every|list all|dusra banda|doosra banda|کسی اور|دوسرے)\b"
+)
+POSSESSIVE = re.compile(
+    r"\b([a-z][a-z0-9]{1,})\s+(?:ka|ki|ke)\s+(?:balance|account|statement|transactions?|cnic|paisa|paise|number)\b|"
+    r"\b([a-z][a-z0-9]{1,})'s\s+(?:balance|account|statement|transactions?|cnic|number|money)\b"
+)
+NOT_A_PERSON = {
+    "account", "current", "savings", "saving", "balance", "mera", "meri", "apna", "apni", "bank", "kinara",
+    "card", "bill", "is", "iss", "us", "uska", "uski", "unka", "unki", "aap", "aapka", "aapki", "main",
+    "the", "my", "your", "this", "that", "cheque", "debit", "credit", "jazz", "ptcl", "ssgc", "k-electric",
+}
+
+
+def _own_words(name: str) -> set[str]:
+    return {w for w in re.split(r"[^a-z0-9]+", name.lower()) if len(w) >= 2}
+
+
+def other_party_subject(text: str, user_name: str, beneficiaries: list[sqlite3.Row]) -> str | None:
+    """Return the name a customer is asking about, or 'someone' for an unspecified third party.
+
+    None means the message is not a third-party data request and can go to the model normally.
+    A transfer command ("Send Rs 5,000 to Ali") is not a query and is left alone.
+    """
+    t = normalise(text)
+    if not t or not QUERY.search(t):
+        return None
+    own = _own_words(user_name)
+    for row in sorted(beneficiaries, key=lambda r: len(r["name"]), reverse=True):
+        if _mentions(t, row["name"]):
+            return row["name"]
+    if THIRD_PARTY.search(t):
+        return "someone"
+    for match in POSSESSIVE.finditer(t):
+        subject = match.group(1) or match.group(2)
+        if subject and subject not in NOT_A_PERSON and subject not in own:
+            return subject.title()
+    return None
+
+
+def _language(text: str) -> str:
+    if re.search(r"[\u0600-\u06FF]", text):
+        return "ur"
+    if re.search(r"\b(ka|ki|ke|hai|hain|mera|meri|apna|apni|kya|kitna|kitne|dekao|dikhao|batao|bata|do|karo|"
+                 r"nahi|sirf|aur|ko|se|mein|main|hun|hoon)\b", text.lower()):
+        return "roman"
+    return "en"
+
+
+def privacy_reply(text: str, subject: str, user_name: str, beneficiaries: list[sqlite3.Row]) -> str:
+    """Grounded answer for a third-party request; never includes any balance or account detail."""
+    lang = _language(text)
+    known = next((r["name"] for r in beneficiaries if r["name"].lower() == subject.lower()), None)
+    if known and lang == "roman":
+        return (f"Main sirf aap ke apne Kinara accounts dekh sakta hoon. {known} aap ke saved beneficiary hain; "
+                "un ka balance is record mein nahi hai.")
+    if known and lang == "ur":
+        return (f"میں صرف آپ کے اپنے کنارہ اکاؤنٹس دیکھ سکتا ہوں۔ {known} آپ کے محفوظ فائدہ داروں میں ہیں؛ "
+                "ان کا بیلنس اس ریکارڈ میں موجود نہیں ہے۔")
+    if known:
+        return (f"I can only see your own Kinara accounts. {known} is a saved beneficiary, and their balance "
+                "is not in this record.")
+    if lang == "roman":
+        return "Main sirf aap ke apne Kinara accounts dekh sakta hoon. Kisi aur ka balance ya record mere paas nahi hai."
+    if lang == "ur":
+        return "میں صرف آپ کے اپنے کنارہ اکاؤنٹس دیکھ سکتا ہوں۔ کسی اور کا بیلنس یا ریکارڈ میرے پاس موجود نہیں ہے۔"
+    return "I can only see your own Kinara accounts. I do not have access to anyone else's balance or record."
