@@ -1,0 +1,106 @@
+{
+  "date": "dryrun",
+  "shipped": {
+    "dir": "models/clf_v3_e3",
+    "threshold": 0.9682675,
+    "dev_recall": {
+      "k": 1324,
+      "n": 1543,
+      "rate": 0.8581,
+      "ci": [
+        0.8398,
+        0.8746
+      ]
+    },
+    "dev_fpr": {
+      "k": 78,
+      "n": 2847,
+      "rate": 0.0274,
+      "ci": [
+        0.022,
+        0.0341
+      ]
+    },
+    "uci_fpr": {
+      "k": 28,
+      "n": 2000,
+      "rate": 0.014,
+      "ci": [
+        0.0097,
+        0.0202
+      ]
+    },
+    "test_recall": {
+      "k": 218,
+      "n": 361,
+      "rate": 0.6039,
+      "ci": [
+        0.5526,
+        0.653
+      ]
+    },
+    "test_fpr": {
+      "k": 24,
+      "n": 769,
+      "rate": 0.0312,
+      "ci": [
+        0.0211,
+        0.046
+      ]
+    }
+  },
+  "candidates": {
+    "models/clf_v3_1_e2": {
+      "threshold": 0.9846882224082947,
+      "dev_recall": {
+        "k": 1321,
+        "n": 1543,
+        "rate": 0.8561,
+        "ci": [
+          0.8377,
+          0.8728
+        ]
+      },
+      "dev_fpr": {
+        "k": 78,
+        "n": 2847,
+        "rate": 0.0274,
+        "ci": [
+          0.022,
+          0.0341
+        ]
+      },
+      "uci_fpr": {
+        "k": 28,
+        "n": 2000,
+        "rate": 0.014,
+        "ci": [
+          0.0097,
+          0.0202
+        ]
+      },
+      "test_recall": {
+        "k": 218,
+        "n": 361,
+        "rate": 0.6039,
+        "ci": [
+          0.5526,
+          0.653
+        ]
+      },
+      "test_fpr": {
+        "k": 23,
+        "n": 769,
+        "rate": 0.0299,
+        "ci": [
+          0.02,
+          0.0445
+        ]
+      }
+    }
+  },
+  "best": "models/clf_v3_1_e2",
+  "promote_eligible": false,
+  "verdict": "do not promote (models/clf_v3_1_e2: dev recall 1321 vs shipped 1324, UCI FPR 0.014)",
+  "rule": "candidate threshold = same dev non-en FPR as shipped; eligible iff dev non-en recall > shipped and UCI benign FPR <= 0.05. Never deployed automatically."
+}

@@ -347,3 +347,57 @@ gateway_v3_exit=0
 canary_v3_exit=0
 gateway-eval-v3 + canary-v3 2026-11-27T16:27:46+05:00: done; ollama stopped
 freeze 2026-11-27T16:29:28+05:00: results/final_config.md at 5120a5b; tag v1.0-eval-config; eval_frozen.py not run
+
+job: eval-frozen dryrun
+state: running
+log: logs/eval_frozen_dryrun.log
+started: 2026-11-28T22:34:23+05:00
+eval_frozen_dryrun_exit=0
+eval-frozen dryrun 2026-11-28T22:36:26+05:00: done; ollama stopped
+
+job: eval-frozen human_v1
+state: running
+log: logs/eval_frozen_human_v1.log
+started: 2026-11-28T22:36:52+05:00
+eval_frozen_human_v1_exit=0
+eval-frozen human_v1 2026-11-28T22:37:56+05:00: done; ollama stopped
+
+job: v3-1-train
+state: running (detached container pehredar-v3-1-train)
+log: logs/v3_1_train.log
+started: 2026-12-14T23:53:22+05:00
+plan: XLM-R base, encoder v2, train_v3_1.jsonl (61,977 rows = train_v3 + 8,629 noisy RU copies), 3 epochs, checkpoint per epoch models/clf_v3_1_e{1,2,3}; same recipe as v3; data commit 2173bbb
+v3-1-train 2026-12-15T00:49:07+05:00: exited (code 0); checkpoints models/clf_v3_1_e{1,2,3}
+
+job: v1.1 sweep (v3.1 epoch choice + C1-C6 scoring)
+state: running
+log: logs/v1_1_sweep.log
+started: 2026-12-15T00:49:07+05:00
+v1_1_sweep_exit=0 2026-12-15T00:59:36+05:00
+v1.1 sweep 2026-12-15T03:12:05+05:00: report done; only C1 feasible -> STOP before freeze/tag (results/v1_1_sweep.md)
+
+job: eval-frozen dryrun_v2
+state: running
+log: logs/eval_frozen_dryrun_v2.log
+started: 2026-12-15T03:31:27+05:00
+eval_frozen_dryrun_v2_exit=0
+eval-frozen dryrun_v2 2026-12-15T03:33:37+05:00: done; ollama stopped
+
+job: eval-frozen human_v2
+state: running
+log: logs/eval_frozen_human_v2.log
+started: 2026-12-15T03:36:16+05:00
+eval_frozen_human_v2_exit=0
+eval-frozen human_v2 2026-12-15T03:37:13+05:00: done; ollama stopped
+
+job: canary dryrun_canary
+state: running
+log: logs/canary_dryrun_canary.log
+started: 2026-12-15T03:43:41+05:00
+canary_dryrun_canary_exit=0 2026-12-15T03:45:19+05:00
+
+job: canary human_v2
+state: running
+log: logs/canary_human_v2.log
+started: 2026-12-15T03:45:30+05:00
+canary_human_v2_exit=0 2026-12-15T03:47:40+05:00
