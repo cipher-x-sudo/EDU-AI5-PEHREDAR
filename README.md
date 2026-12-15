@@ -25,6 +25,14 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/v1/chat/completions -Method Post -C
 
 Stop without deleting model or log volumes: `docker compose down`.
 
+### All UIs on one port
+
+`compose.site.yaml` runs nginx on `127.0.0.1:8080`: the website at `/`, the admin console at `/admin/`, the chat demo at `/chat/` and the Streamlit dashboard at `/dashboard/`. An app that is not running answers 502 on its path.
+
+```powershell
+docker compose -f compose.yaml -f compose.admin.yaml -f compose.chat.yaml -f compose.site.yaml --profile gpu --profile admin --profile chat --profile site --profile dashboard up -d --build ollama gateway-gpu admin chat site dashboard
+```
+
 ## Current implementation
 
 The Docker stack currently includes:

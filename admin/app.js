@@ -1,3 +1,5 @@
+// '/' when opened on its own port, '/admin/' behind the one-port front (nginx strips the prefix)
+const BASE = new URL('..', import.meta.url).pathname;
 // Pehredar admin console. Talks only to the admin API (/api/*); every value from the DB goes through esc().
 const root = document.getElementById('root');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -17,7 +19,7 @@ function when(iso) {
 
 async function api(path, body) {
   const opts = body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json', 'x-pehredar-admin': '1' }, body: JSON.stringify(body) };
-  const r = await fetch(path, { credentials: 'same-origin', ...opts });
+  const r = await fetch(BASE + path.slice(1), { credentials: 'same-origin', ...opts });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401 && path !== '/api/login') { state.user = null; render(); throw new Error('signed out'); }
   if (!r.ok) throw new Error(data.detail || `Request failed (${r.status})`);
@@ -51,7 +53,7 @@ const state = { user: undefined, page: 'overview', log: null, filter: 'all', sel
 let timer = null;
 
 function route() {
-  const p = location.pathname.replace(/^\/+|\/+$/g, '');
+  const p = location.pathname.slice(BASE.length).replace(/^\/+|\/+$/g, '');
   state.page = PAGES[p] ? p : 'overview';
 }
 window.addEventListener('popstate', () => { route(); render(); });
@@ -69,17 +71,17 @@ document.addEventListener('click', (e) => {
 const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
 function shell(body) {
   const nav = Object.entries({ overview: 'overview', log: 'log', review: 'review', metrics: 'metrics', selflearn: 'learn' }).map(([p, ic]) =>
-    `<a class="side-link" data-nav href="/${p}" ${state.page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span class="label">${p === 'selflearn' ? 'Retrain' : p === 'review' ? 'Review' : PAGES[p]}</span>${p === 'review' && state.pending ? `<span class="count" aria-label="${state.pending} waiting">${state.pending}</span>` : ''}</a>`).join('');
+    `<a class="side-link" data-nav href="${BASE}${p}" ${state.page === p ? 'aria-current="page"' : ''}>${icon(ic)}<span class="label">${p === 'selflearn' ? 'Retrain' : p === 'review' ? 'Review' : PAGES[p]}</span>${p === 'review' && state.pending ? `<span class="count" aria-label="${state.pending} waiting">${state.pending}</span>` : ''}</a>`).join('');
   const db = state.user.db_exists;
   return `<div class="app"><nav class="side" aria-label="Admin">
-    <a class="brand" data-nav href="/overview" aria-label="Pehredar admin home" translate="no">${MARK}Pehredar<span class="ver">v1.0</span></a>
+    <a class="brand" data-nav href="${BASE}overview" aria-label="Pehredar admin home" translate="no">${MARK}Pehredar<span class="ver">v1.0</span></a>
     <div class="side-label">Monitor</div>${nav}
     <div class="who"><span class="avatar" aria-hidden="true">${esc(initials(state.user.name))}</span><span class="name"><b>${esc(state.user.name)}</b><span>Admin</span></span>
       <a class="icon-btn" href="#" data-logout aria-label="Sign out">${icon('out')}</a></div>
   </nav><div class="main">
     <header class="top"><p class="crumbs">Console / <b>${PAGES[state.page]}</b></p>
       <span class="status ${db ? 'ok' : 'bad'}"><i aria-hidden="true"></i>${db ? 'Gateway database connected' : 'No gateway database'}</span>
-      <a class="bell" data-nav href="/review" aria-label="Review queue${state.pending ? `, ${state.pending} waiting` : ''}">${icon('bell')}${state.pending ? `<span class="count" aria-hidden="true">${state.pending}</span>` : ''}</a>
+      <a class="bell" data-nav href="${BASE}review" aria-label="Review queue${state.pending ? `, ${state.pending} waiting` : ''}">${icon('bell')}${state.pending ? `<span class="count" aria-hidden="true">${state.pending}</span>` : ''}</a>
       <a class="icon-btn out" href="#" data-logout aria-label="Sign out">${icon('out')}</a></header>
     <main class="canvas" id="main" tabindex="-1">${body}</main></div></div>`;
 }
@@ -219,7 +221,7 @@ async function pageOverview() {
       <div class="card kpi-card"><p class="k-label">Median latency, end to end</p><p class="k-value">${e2e ? `${nf(0).format(e2e.median_ms)}<small> ms</small>` : '—'}</p>
         <p class="k-foot">${e2e ? `p95 <b style="color:var(--text)">${nf(0).format(e2e.p95_ms)} ms</b> · ${nf(0).format(e2e.n)} evaluation requests` : 'No latency results file.'}</p></div>
       <div class="card kpi-card"><p class="k-label">Waiting for review</p><p class="k-value">${state.pending}</p>
-        <a class="btn small" data-nav href="/review" style="margin-top:14px">${state.pending ? 'Open the queue' : 'View the queue'}</a></div>
+        <a class="btn small" data-nav href="${BASE}review" style="margin-top:14px">${state.pending ? 'Open the queue' : 'View the queue'}</a></div>
     </div>
     <div class="row2">
       <section class="card" aria-labelledby="lat-h"><header style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 id="lat-h">Latency, last ${rows.length} checks</h2><span class="meta">ms per request, sum of layers · dot colour is the decision</span></header>${latencyChart(rows)}</section>
@@ -227,13 +229,13 @@ async function pageOverview() {
         <div class="donut" style="background:${all ? `conic-gradient(var(--block) 0 ${a}deg, var(--warn) ${a}deg ${b}deg, var(--allow) ${b}deg 360deg)` : 'var(--raised)'}" role="img" aria-label="${counts.block} blocked, ${counts.warn} warned, ${counts.allow} allowed"><div><span><b>${nf(0).format(all)}</b>requests</span></div></div>
         <ul class="dec-list">${[['Blocked', counts.block, 'block'], ['Warned', counts.warn, 'warn'], ['Allowed', counts.allow, 'allow']].map(([n, v, k]) => `<li><i style="background:${COLOR[k]}"></i><span>${n}</span><b>${v}</b><em>${share(v)}</em></li>`).join('')}</ul></section>
     </div>
-    <section class="card" aria-labelledby="rec-h" style="margin-top:var(--gap)"><header style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="rec-h">Latest requests</h2><a class="link" data-nav href="/log">View all in the live log</a></header>
+    <section class="card" aria-labelledby="rec-h" style="margin-top:var(--gap)"><header style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="rec-h">Latest requests</h2><a class="link" data-nav href="${BASE}log">View all in the live log</a></header>
       ${rows.length ? `<div class="table-wrap" style="margin-top:8px"><table><caption class="sr">The six newest input decisions</caption>
         <thead><tr><th>Time</th><th>Decision</th><th><span class="trace-legend" aria-hidden="true"><span>Rules</span><span>Memory</span><span>L2</span><span>Judge</span></span><span class="sr">Layer trace</span></th><th class="hide-phone">Language</th><th class="n hide-phone">Latency</th><th class="hide-phone">Hash</th></tr></thead>
-        <tbody>${rows.slice(0, 6).map((r) => `<tr data-href="/log" data-id="${r.id}" tabindex="0"><td class="num">${when(r.created_at)}</td><td>${pill(r.action)}</td><td>${trace(r)}</td><td class="hide-phone">${esc(lang(r.language))}</td><td class="n hide-phone">${ms(total(r))}</td><td class="hash hide-phone">${esc(r.text_hash.slice(0, 8))}…</td></tr>`).join('')}</tbody></table></div>`
+        <tbody>${rows.slice(0, 6).map((r) => `<tr data-href="${BASE}log" data-id="${r.id}" tabindex="0"><td class="num">${when(r.created_at)}</td><td>${pill(r.action)}</td><td>${trace(r)}</td><td class="hide-phone">${esc(lang(r.language))}</td><td class="n hide-phone">${ms(total(r))}</td><td class="hash hide-phone">${esc(r.text_hash.slice(0, 8))}…</td></tr>`).join('')}</tbody></table></div>`
       : '<div class="empty" style="margin-top:12px"><p>No requests yet. Send one to the gateway on :8000.</p></div>'}</section>`;
   page().querySelectorAll('tr[data-href]').forEach((tr) => {
-    const go = () => { state.selected = Number(tr.dataset.id); state.filter = 'all'; history.pushState(null, '', '/log'); route(); render(); };
+    const go = () => { state.selected = Number(tr.dataset.id); state.filter = 'all'; history.pushState(null, '', BASE + 'log'); route(); render(); };
     tr.addEventListener('click', go);
     tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
@@ -307,7 +309,7 @@ async function pageReview() {
   page().innerHTML = skel('Loading the review queue…', 1);
   try { state.review = await api('/api/review'); } catch (e) { page().innerHTML = errorBlock(e); return; }
   state.pending = state.review.pending.length;
-  for (const link of document.querySelectorAll('.side-link[href="/review"], .bell')) {
+  for (const link of document.querySelectorAll(`.side-link[href="${BASE}review"], .bell`)) {
     link.querySelector('.count')?.remove();
     if (state.pending) link.insertAdjacentHTML('beforeend', `<span class="count" aria-hidden="true">${state.pending}</span>`);
   }

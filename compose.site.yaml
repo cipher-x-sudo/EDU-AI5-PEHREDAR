@@ -1,12 +1,18 @@
-# Marketing website (Part C): static files only, served by nginx. Needs nothing else running.
-#   docker compose -f compose.yaml -f compose.site.yaml --profile site up -d site
-# then open http://127.0.0.1:5191
+# One port for every UI (Part C site + the apps behind it), served by nginx:
+#   http://127.0.0.1:8080/            website
+#   http://127.0.0.1:8080/admin/      admin console      (service admin, compose.admin.yaml)
+#   http://127.0.0.1:8080/chat/       chat demo          (service chat, compose.chat.yaml)
+#   http://127.0.0.1:8080/dashboard/  Streamlit dashboard (service dashboard, profile dashboard)
+# Start it with the apps you want, e.g.
+#   docker compose -f compose.yaml -f compose.admin.yaml -f compose.chat.yaml -f compose.site.yaml --profile gpu --profile admin --profile chat --profile site up -d --build ollama gateway-gpu admin chat site
+# An app that is not running answers 502 on its path; the rest keep working.
 services:
   site:
     profiles: [site]
     image: nginx:stable
     ports:
-      - "127.0.0.1:5191:80"
+      - "127.0.0.1:8080:80"
     volumes:
-      - ./site:/usr/share/nginx/html:ro   # edits show on reload, no rebuild
+      - ./site:/usr/share/nginx/html:ro         # edits show on reload, no rebuild
+      - ./nginx.web.conf:/etc/nginx/conf.d/default.conf:ro
     restart: unless-stopped

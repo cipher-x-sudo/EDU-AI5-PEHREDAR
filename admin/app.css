@@ -1,6 +1,6 @@
 /* Pehredar admin: maroon glass console, from the approved Claude Design boards (Dashboard + Login).
    Shell: 248px sidebar + sticky top bar. Cards are a faint glass gradient over near-black maroon. */
-@font-face { font-family: "Public Sans"; src: url("/assets/fonts/public-sans-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Public Sans"; src: url("fonts/public-sans-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
 :root {
   --ground: #070305; --side: rgba(12, 6, 9, .88); --raised: rgba(255, 255, 255, .06); --active: rgba(208, 80, 106, .16);
@@ -240,7 +240,7 @@ textarea.input { min-height: 120px; resize: vertical; line-height: 20px; }
 
 /* ---------- login ---------- */
 .login { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #050203; }
-.login-art { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 40px 48px; background: url("/assets/login-glow.jpg") center top / cover no-repeat, #0a0406; }
+.login-art { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 40px 48px; background: url("login-glow.jpg") center top / cover no-repeat, #0a0406; }
 .login-art .brand { padding: 0; font-size: 19px; }
 .login-art h1 { margin-top: auto; font-size: 46px; line-height: 50px; font-weight: 600; letter-spacing: -0.035em; max-width: 520px; }
 .login-art p { margin-top: 14px; max-width: 440px; color: #e9dadf; font-size: 15.5px; line-height: 24px; }

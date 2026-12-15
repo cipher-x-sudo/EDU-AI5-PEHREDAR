@@ -199,10 +199,9 @@ docker compose exec ollama ollama pull hf.co/QuantFactory/Qwen3Guard-Gen-0.6B-GG
         <div class="code"><pre><code>docker compose stop gateway
 docker compose --profile gpu up -d gateway-gpu</code></pre><button type="button" class="copy" aria-live="polite">Copy</button></div>
         <p>The classifier weights are trained locally with the training scripts; they are not in the repository.</p></li>
-      <li class="reveal"><h3>Open the console and the chat demo</h3>
-        <div class="code"><pre><code>docker compose -f compose.yaml -f compose.admin.yaml --profile gpu --profile admin up -d admin
-docker compose -f compose.yaml -f compose.chat.yaml --profile chat up -d chat</code></pre><button type="button" class="copy" aria-live="polite">Copy</button></div>
-        <p>Console on 127.0.0.1:8100 (sign in with the admin token), chat demo on 127.0.0.1:8200.</p></li>
+      <li class="reveal"><h3>Open everything on one port</h3>
+        <div class="code"><pre><code>docker compose -f compose.yaml -f compose.admin.yaml -f compose.chat.yaml -f compose.site.yaml --profile gpu --profile admin --profile chat --profile site up -d admin chat site</code></pre><button type="button" class="copy" aria-live="polite">Copy</button></div>
+        <p>All on 127.0.0.1:8080: this site at /, the console at /admin/ (sign in with the admin token), the chat demo at /chat/.</p></li>
     </ol>
   </section>
 
@@ -212,8 +211,8 @@ docker compose -f compose.yaml -f compose.chat.yaml --profile chat up -d chat</c
       <h2 id="cta-h">Try to break it</h2>
       <p>Start the chat demo, switch on Compare, and send the same attack to both sides.</p>
       <div class="actions">
-        <a class="btn light" href="http://127.0.0.1:8200/?compare=1">Open the chat demo</a>
-        <a class="btn ghost" href="http://127.0.0.1:8100/">Open the console</a>
+        <a class="btn light" href="/chat/?compare=1">Open the chat demo</a>
+        <a class="btn ghost" href="/admin/">Open the console</a>
       </div>
       <p class="io-note">Both links work once the containers above are running.</p>
     </div>

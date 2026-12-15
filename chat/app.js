@@ -31,7 +31,7 @@ const tag = (cls, s) => `<span class="tag ${cls}">${esc(s)}</span>`;
 const stopCard = (title, sub, refusal) => `<div class="head"><span class="shield">${SHIELD}</span><span><b>${esc(title)}</b><span class="sub">${esc(sub)}</span></span></div><p class="refusal">${esc(refusal)}</p>`;
 
 async function ask(side, said) {
-  const r = await fetch('/api/chat', {
+  const r = await fetch('api/chat', {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-session-id': session },
     body: JSON.stringify({ side, messages: [...turns[side], { role: 'user', content: said }] }),
   });
@@ -120,7 +120,7 @@ function setCompare(on) {
 compare.addEventListener('change', () => setCompare(compare.checked));
 setCompare(new URLSearchParams(location.search).get('compare') === '1');
 
-fetch('/api/health').then((r) => r.json()).then((h) => {
+fetch('api/health').then((r) => r.json()).then((h) => {
   $('#guard-text').textContent = h.gateway ? 'Guarded by Pehredar' : 'Pehredar gateway is offline';
   $('#guard').classList.toggle('down', !h.gateway);
 }).catch(() => { $('#guard-text').textContent = 'Demo server is offline'; $('#guard').classList.add('down'); });
