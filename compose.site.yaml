@@ -11,7 +11,7 @@ services:
     profiles: [site]
     image: nginx:stable
     ports:
-      - "0.0.0.0:8080:80"        # same paths as localhost, reachable on the LAN
+      - "0.0.0.0:8080:80"        # the only published port for the whole stack; apps live under /, /chat/, /admin/, /dashboard/
     volumes:
       - ./site:/usr/share/nginx/html:ro         # edits show on reload, no rebuild
       - ./nginx.web.conf:/etc/nginx/conf.d/default.conf:ro

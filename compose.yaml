@@ -20,8 +20,6 @@ services:
       target: gateway
     env_file:
       - .env
-    ports:
-      - "127.0.0.1:8000:8000"
     environment:
       PEHREDAR_UPSTREAM_URL: http://ollama:11434/v1
       PEHREDAR_DB_PATH: /state/pehredar.db
@@ -36,7 +34,7 @@ services:
       - ollama
     restart: unless-stopped
 
-  # Gateway with L2 on GPU (docker compose --profile gpu up gateway-gpu); stop `gateway` first (same port).
+  # Gateway with L2 on GPU (docker compose --profile gpu up gateway-gpu); stop `gateway` first.
   gateway-gpu:
     profiles: [gpu]
     build:
@@ -44,8 +42,6 @@ services:
       target: gateway-gpu
     env_file:
       - .env
-    ports:
-      - "127.0.0.1:8000:8000"
     environment:
       PEHREDAR_UPSTREAM_URL: http://ollama:11434/v1
       PEHREDAR_DB_PATH: /state/pehredar.db
@@ -112,11 +108,9 @@ services:
     build:
       context: .
       target: dashboard
-    ports:
-      - "127.0.0.1:8501:8501"
     environment:
       PEHREDAR_DB_PATH: /state/pehredar.db
-      STREAMLIT_SERVER_BASE_URL_PATH: dashboard   # served at /dashboard/ (also behind the one-port front)
+      STREAMLIT_SERVER_BASE_URL_PATH: dashboard   # served at /dashboard/ behind the one-port front
     volumes:
       - gateway_state:/state:ro
 
@@ -124,8 +118,6 @@ services:
     build:
       context: .
       target: frontend
-    ports:
-      - "127.0.0.1:3000:80"
     depends_on:
       - gateway
     restart: unless-stopped

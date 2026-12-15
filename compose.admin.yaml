@@ -1,6 +1,7 @@
 # Admin console (separate from the gateway; compose.yaml is untouched). Run with the GPU gateway:
 #   docker compose -f compose.yaml -f compose.admin.yaml --profile gpu --profile admin up -d gateway-gpu admin
-# then open http://127.0.0.1:8100 and sign in with PEHREDAR_ADMIN_TOKEN from .env.
+# then open http://127.0.0.1:8080/admin/ (or http://<this-machine-LAN-IP>:8080/admin/)
+# and sign in with PEHREDAR_ADMIN_TOKEN from .env. The admin port 8100 is internal to the compose network.
 services:
   admin:
     profiles: [admin]
@@ -12,8 +13,6 @@ services:
     environment:
       PEHREDAR_DB_PATH: /state/pehredar.db
       PEHREDAR_GATEWAY_URL: http://gateway-gpu:8000
-    ports:
-      - "127.0.0.1:8100:8100"
     volumes:
       - gateway_state:/state:ro   # read-only: labels go through the gateway's own POST /v1/review
       - ./config:/app/config:ro   # pehredar/__init__ imports the gateway module, which reads the policy (loads no model)
