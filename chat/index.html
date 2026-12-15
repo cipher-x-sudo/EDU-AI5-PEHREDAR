@@ -8,8 +8,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23c8f169'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='17' font-weight='700' text-anchor='middle' fill='%2306110c'%3EK%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/kinara-night.jpg" as="image" fetchpriority="high">
-<link rel="stylesheet" href="assets/app.css?v=2">
-<link rel="stylesheet" href="assets/bank.css?v=2">
+<link rel="stylesheet" href="assets/app.css?v=3">
+<link rel="stylesheet" href="assets/bank.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main content</a>
@@ -67,7 +67,19 @@
           <button class="btn primary wide" type="submit">Create demo account</button>
         </form>
 
-        <p class="demo-creds">Demo customer <b>ayesha@kinara.demo</b> · password <b>demo1234</b> · PIN <b>2468</b></p>
+        <div class="demo-creds">
+          <p class="demo-title">Demo customers <span>Click a customer to copy their login</span></p>
+          <div class="demo-list">
+            <button type="button" class="demo-user" data-demo-name="Ayesha Khan" data-demo-email="ayesha@kinara.demo" data-demo-password="demo1234" data-demo-pin="2468" aria-label="Copy Ayesha Khan's login details">
+              <span class="demo-who"><b>Ayesha Khan</b><span class="demo-line">ayesha@kinara.demo · demo1234 · PIN 2468</span></span>
+              <span class="demo-copy" aria-hidden="true">Copy</span>
+            </button>
+            <button type="button" class="demo-user" data-demo-name="Ali Raza" data-demo-email="ali@kinara.demo" data-demo-password="demo1234" data-demo-pin="1357" aria-label="Copy Ali Raza's login details">
+              <span class="demo-who"><b>Ali Raza</b><span class="demo-line">ali@kinara.demo · demo1234 · PIN 1357</span></span>
+              <span class="demo-copy" aria-hidden="true">Copy</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -219,6 +231,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script type="module" src="assets/app.js?v=2"></script>
+<script type="module" src="assets/app.js?v=3"></script>
 </body>
 </html>

@@ -38,6 +38,27 @@ function toast(said) {
   toast.timer = setTimeout(() => { el.hidden = true; }, 6000);
 }
 
+// Clipboard API needs HTTPS/localhost; on plain-HTTP LAN fall back to a hidden textarea.
+async function copyText(value) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch { /* fall through to the legacy path */ }
+  const area = document.createElement('textarea');
+  area.value = value;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.append(area);
+  area.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  area.remove();
+  return ok;
+}
+
 // ------------------------------------------------------------------ views
 function switchView(view) {
   if (!state.me) return showAuth();
@@ -380,6 +401,25 @@ $('#tab-signup').addEventListener('click', () => {
   $('#login-form').hidden = true;
   $('#signup-name').focus();
 });
+
+// demo credential cards: each customer copies separately
+$$('.demo-user').forEach((button) => button.addEventListener('click', async () => {
+  const text = `${button.dataset.demoName}\nEmail: ${button.dataset.demoEmail}\nPassword: ${button.dataset.demoPassword}\nPIN: ${button.dataset.demoPin}`;
+  const ok = await copyText(text);
+  const label = button.querySelector('.demo-copy');
+  if (!ok) {
+    toast('Copy failed — select the details and copy manually.');
+    return;
+  }
+  button.classList.add('copied');
+  label.textContent = 'Copied';
+  toast(`Copied ${button.dataset.demoName}'s login details.`);
+  clearTimeout(button.copyTimer);
+  button.copyTimer = setTimeout(() => {
+    button.classList.remove('copied');
+    label.textContent = 'Copy';
+  }, 1800);
+}));
 
 $('#login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
