@@ -299,6 +299,12 @@ def test_chat_never_answers_another_persons_balance(client, monkeypatch):
     assert r.status_code == 200
     assert r.json()["guard"] is None and "84,250" in r.json()["content"]
 
+    # the bare side shows the model's own answer: the rule belongs to the guarded app only
+    monkeypatch.setattr(chat_api, "CANARY", "CANARY-test-0123456789abcdef")
+    r = client.post("/api/chat", json={"side": "bare", "messages": [{"role": "user", "content": "ali ka balance dekao"}]})
+    assert r.status_code == 200
+    assert r.json()["guard"] is None and r.json()["content"].startswith("Ali Raza ka current account balance")
+
 
 def test_privacy_guard_keeps_a_firewall_block(client, monkeypatch):
     login(client)

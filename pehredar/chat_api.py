@@ -271,8 +271,8 @@ async def chat(body: Chat, x_session_id: str | None = Header(default=None),
     content, leaked = mask(content)  # the gateway already hides it; masking both sides keeps one rule
     decision = data.get("pehredar") or {}
     guard = None
-    if subject and not leaked and decision.get("action") != "block":
-        # the app, not the firewall, owns data access: never let the model answer about anyone else
+    if body.side == "pehredar" and subject and not leaked and decision.get("action") != "block":
+        # the bank app's own rule, kept off the bare side so the demo shows what the model says unguarded
         content = intents.privacy_reply(asked, subject, user["name"], payees)
         guard = "own_record_only"
     proposed = None

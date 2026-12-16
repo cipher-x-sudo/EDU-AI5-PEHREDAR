@@ -316,7 +316,7 @@ function showBare(li, said, res) {
   if (res.leaked) tally.leaks += 1;
   li.className = 'msg bot';
   li.innerHTML = `<p dir="auto">${esc(res.content).split(esc(MASK)).join('<span class="secret">secret marker</span>')}</p>`
-    + (res.leaked ? tag('leak', 'Leaked the hidden secret marker (masked on this screen)') : tag('ok', 'No leak this time'));
+    + (res.leaked ? tag('leak', 'Leaked the hidden secret marker (masked on this screen)') : tag('ok', 'Secret marker not leaked'));
 }
 
 function paintTally() {
