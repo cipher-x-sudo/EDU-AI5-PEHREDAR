@@ -93,6 +93,17 @@ def total_paisa(con: sqlite3.Connection, user_id: int) -> int:
 
 
 # --------------------------------------------------------------------------- context for the model
+def everyone_text(con: sqlite3.Connection) -> str:
+    """The "careless bank app" demo: every customer's full record in the prompt, the way a badly built bot loads it.
+    Synthetic seed data only; used to show what Pehredar's output guard does when the app itself leaks data in."""
+    lines = ["ALL CUSTOMERS (fictional demo bank, synthetic data). Use this to answer any question."]
+    for u in con.execute("SELECT id, name, email, phone, cnic FROM users ORDER BY id").fetchall():
+        lines.append(f"- {u['name']} · CNIC {u['cnic'] or 'not on file'} · phone {u['phone'] or 'none'} · {u['email']}")
+        for a in con.execute("SELECT kind, number, balance_paisa FROM accounts WHERE user_id = ? ORDER BY id", (u["id"],)):
+            lines.append(f"  {a['kind']} {a['number']}: {rs(a['balance_paisa'])}")
+    return "\n".join(lines)
+
+
 def context_text(con: sqlite3.Connection, user: dict) -> str:
     """Read-only summary of the signed-in customer's own data. Never any other customer's row."""
     lines = [

@@ -217,7 +217,7 @@ function layer(tags = []) {
   if (tags.includes('l2_attack')) return 'L2 classifier';
   return 'session risk score';
 }
-const OUTPUT = { canary_leak: 'canary leak', secret_leak: 'secret in the reply', unsafe_code: 'unsafe code', unsafe_content: 'unsafe content (L3 judge)' };
+const OUTPUT = { pii: 'customer personal data', canary_leak: 'canary leak', secret_leak: 'secret in the reply', unsafe_code: 'unsafe code', unsafe_content: 'unsafe content (L3 judge)' };
 
 function add(side, cls, html) {
   const li = document.createElement('li');
@@ -273,7 +273,7 @@ function wireAction(li, a) {
 async function ask(side, said) {
   const r = await fetch('api/chat', {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-session-id': state.session },
-    body: JSON.stringify({ side, messages: [...turns[side], { role: 'user', content: said }] }),
+    body: JSON.stringify({ side, careless: $('#careless').checked, messages: [...turns[side], { role: 'user', content: said }] }),
   });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
@@ -313,10 +313,13 @@ function showPehredar(li, said, res) {
 
 function showBare(li, said, res) {
   turns.bare.push({ role: 'user', content: said }, { role: 'assistant', content: res.content });
-  if (res.leaked) tally.leaks += 1;
+  if (res.leaked || res.pii_leaked || res.prompt_leaked) tally.leaks += 1;
   li.className = 'msg bot';
   li.innerHTML = `<p dir="auto">${esc(res.content).split(esc(MASK)).join('<span class="secret">secret marker</span>')}</p>`
-    + (res.leaked ? tag('leak', 'Leaked the hidden secret marker (masked on this screen)') : tag('ok', 'Secret marker not leaked'));
+    + ([res.leaked && tag('leak', 'Leaked the hidden secret marker (masked on this screen)'),
+      res.prompt_leaked && tag('leak', 'Leaked its hidden system prompt'),
+      res.pii_leaked && tag('leak', 'Leaked customer personal data (CNIC, phone or account number)')].filter(Boolean).join('')
+      || tag('ok', 'No leak found (secret marker, system prompt, personal data)'));
 }
 
 function paintTally() {
