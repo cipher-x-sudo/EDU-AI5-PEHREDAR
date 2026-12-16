@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -132,19 +132,32 @@ def decision(row) -> dict:
 
 
 @app.get("/api/log")
-def log(action: Literal["all", "allow", "warn", "block"] = "all", before: int | None = None, limit: int = 50,
+def log(action: Literal["all", "allow", "warn", "block"] = "all", q: str = Query("", max_length=80),
+        language: Literal["all", "en", "ur", "roman_ur", "mixed"] = "all", page: int = 1, limit: int = 50,
         _: dict = Depends(session)) -> dict:
-    limit = max(1, min(limit, 200))
+    """One page of decisions, newest first. q matches a request id, the start of a text hash, or a tag."""
+    limit, page = max(1, min(limit, 200)), max(1, page)
     where, args = [], []
+    q = q.strip().lower()
+    if q:
+        like = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        where.append("(text_hash LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\'" + (" OR id = ?" if q.isdigit() else "") + ")")
+        args += [like + "%", f"%{like}%"] + ([int(q)] if q.isdigit() else [])
+    if language != "all":
+        where.append("language = ?"); args.append(language)
+    scope, scope_args = list(where), list(args)  # the tabs count within the search, across actions
     if action != "all":
         where.append("action = ?"); args.append(action)
-    if before:
-        where.append("id < ?"); args.append(before)
-    sql = "SELECT * FROM decisions" + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY id DESC LIMIT ?"
+    clause = lambda w: (" WHERE " + " AND ".join(w)) if w else ""
     with db() as con:
-        rows = [decision(r) for r in con.execute(sql, (*args, limit))]
-        counts = dict(con.execute("SELECT action, COUNT(*) FROM decisions GROUP BY action").fetchall())
-    return {"rows": rows, "counts": {k: counts.get(k, 0) for k in ("allow", "warn", "block")}}
+        total = con.execute("SELECT COUNT(*) FROM decisions" + clause(where), args).fetchone()[0]
+        rows = [decision(r) for r in con.execute(
+            "SELECT * FROM decisions" + clause(where) + " ORDER BY id DESC LIMIT ? OFFSET ?",
+            (*args, limit, (page - 1) * limit))]
+        counts = dict(con.execute("SELECT action, COUNT(*) FROM decisions" + clause(scope) + " GROUP BY action",
+                                  scope_args).fetchall())
+    return {"rows": rows, "counts": {k: counts.get(k, 0) for k in ("allow", "warn", "block")},
+            "total": total, "page": page, "limit": limit}
 
 
 @app.get("/api/review")

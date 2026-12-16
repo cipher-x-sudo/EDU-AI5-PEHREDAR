@@ -212,7 +212,19 @@ textarea.input { min-height: 120px; resize: vertical; line-height: 20px; }
 .loading { color: var(--muted); padding: 20px 0; }
 .error { color: var(--block); }
 .error:empty { display: none; }
-.more { display: flex; justify-content: center; padding-top: 12px; }
+.log-filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.log-filter #log-q { flex: 1 1 260px; max-width: 460px; }
+.log-filter select.input, .pager select.input { width: auto; padding-right: 32px; cursor: pointer; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; }
+.pager p { margin: 0; font-variant-numeric: tabular-nums; }
+.pager .pages { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pager .pages .btn { min-width: 38px; font-variant-numeric: tabular-nums; }
+.pager .pages .btn[aria-current="page"] { background: var(--accent); border-color: transparent; color: #fff; }
+.pager .pages .btn:disabled { opacity: .45; cursor: not-allowed; }
+.pager .gap { color: var(--muted); padding: 0 2px; }
+.pager .per { display: flex; align-items: center; gap: 8px; color: var(--soft); }
+.pager .per select.input { min-height: 36px; padding-block: 6px; }
+@media (max-width: 760px) { .pager { justify-content: center; } .pager p { width: 100%; text-align: center; } }
 
 /* ---------- metrics ---------- */
 .lead { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--gap); align-items: center; }

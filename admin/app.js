@@ -49,7 +49,7 @@ const MARK = '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M24 0C27 6 33
 
 // ---------------------------------------------------------------- state + routing
 const PAGES = { overview: 'Overview', log: 'Live log', review: 'Review queue', metrics: 'Metrics', selflearn: 'Self-learning' };
-const state = { user: undefined, page: 'overview', log: null, filter: 'all', selected: null, live: true, review: null, item: null, check: null, raw: '', metrics: null, sl: null, pending: 0 };
+const state = { user: undefined, page: 'overview', log: null, filter: 'all', q: '', logLang: 'all', logPage: 1, logPer: 50, selected: null, live: true, review: null, item: null, check: null, raw: '', metrics: null, sl: null, pending: 0 };
 let timer = null;
 
 function route() {
@@ -235,63 +235,98 @@ async function pageOverview() {
         <tbody>${rows.slice(0, 6).map((r) => `<tr data-href="${BASE}log" data-id="${r.id}" tabindex="0"><td class="num">${when(r.created_at)}</td><td>${pill(r.action)}</td><td>${trace(r)}</td><td class="hide-phone">${esc(lang(r.language))}</td><td class="n hide-phone">${ms(total(r))}</td><td class="hash hide-phone">${esc(r.text_hash.slice(0, 8))}…</td></tr>`).join('')}</tbody></table></div>`
       : '<div class="empty" style="margin-top:12px"><p>No requests yet. Send one to the gateway on :8000.</p></div>'}</section>`;
   page().querySelectorAll('tr[data-href]').forEach((tr) => {
-    const go = () => { state.selected = Number(tr.dataset.id); state.filter = 'all'; history.pushState(null, '', BASE + 'log'); route(); render(); };
+    const go = () => { state.selected = Number(tr.dataset.id); Object.assign(state, { filter: 'all', q: '', logLang: 'all', logPage: 1 }); history.pushState(null, '', BASE + 'log'); route(); render(); };
     tr.addEventListener('click', go);
     tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
 }
 
 // ---------------------------------------------------------------- page: live log
-async function loadLog(more = false) {
-  const before = more && state.log?.rows.length ? `&before=${state.log.rows.at(-1).id}` : '';
-  const d = await api(`/api/log?action=${state.filter}&limit=50${before}`);
-  if (more) { d.rows = [...state.log.rows, ...d.rows]; }
-  d.end = d.rows.length === (more ? state.log.rows.length : 0) || d.rows.length % 50 !== 0;
-  state.log = d;
+async function loadLog() {
+  const p = new URLSearchParams({ action: state.filter, q: state.q, language: state.logLang, page: state.logPage, limit: state.logPer });
+  state.log = await api(`/api/log?${p}`);
 }
+// page numbers around the current one: 1 … 4 5 6 … 32
+const pageList = (p, n) => {
+  const a = [...new Set([1, p - 1, p, p + 1, n])].filter((x) => x >= 1 && x <= n).sort((x, y) => x - y);
+  return a.flatMap((x, i) => (i && x - a[i - 1] > 1 ? ['…', x] : [x]));
+};
 async function pageLog() {
   page().innerHTML = skel('Loading the request log…', 1);
   try { await loadLog(); } catch (e) { page().innerHTML = errorBlock(e); return; }
   drawLog();
   timer = setInterval(async () => {
     if (!state.live || document.hidden || state.page !== 'log') return;
-    const keep = state.log.rows.length > 50;
-    if (keep) return;  // do not reset a list the reader has paged into
+    if (state.logPage > 1) return;  // do not move a page the reader is looking at
     try { await loadLog(); drawLog(); } catch { /* keep the last view */ }
   }, 5000);
 }
 function drawLog() {
-  const { rows, counts } = state.log;
+  const { rows, counts, total: matched, page: pg, limit } = state.log;
   const all = counts.allow + counts.warn + counts.block;
+  const pages = Math.max(1, Math.ceil(matched / limit));
+  const searching = state.q || state.logLang !== 'all';
+  const typing = document.activeElement?.id === 'log-q' ? document.activeElement.selectionStart : null;
   if (!state.selected || !rows.find((r) => r.id === state.selected)) state.selected = rows[0]?.id ?? null;
   const sel = rows.find((r) => r.id === state.selected);
   const latest = rows[0];
   const tabs = [['all', 'All', all], ['block', 'Blocked', counts.block], ['warn', 'Warned', counts.warn], ['allow', 'Allowed', counts.allow]];
   page().innerHTML = `
     <div class="title-row"><div><h1>Live log</h1>
-      <p class="sub">${all ? `${nf(0).format(all)} input checks in this database · ${counts.block} blocked, ${counts.warn} sent to review${latest ? ` · latest ${when(latest.created_at)}` : ''}` : 'No requests yet. Every input check the gateway makes is listed here.'}</p></div>
+      <p class="sub">${all ? `${nf(0).format(all)} input checks ${searching ? 'match this filter' : 'in this database'} · ${counts.block} blocked, ${counts.warn} sent to review${latest ? ` · latest ${when(latest.created_at)}` : ''}` : 'No requests yet. Every input check the gateway makes is listed here.'}</p></div>
       <div class="tools"><label class="toggle"><input type="checkbox" id="live" ${state.live ? 'checked' : ''}> Refresh every 5 s</label></div></div>
     <div class="tabs" role="tablist" aria-label="Filter by decision">${tabs.map(([k, l, n]) => `<button role="tab" type="button" data-filter="${k}" aria-selected="${state.filter === k}">${l}<span class="n">${nf(0).format(n)}</span></button>`).join('')}</div>
+    <form class="log-filter" role="search" aria-label="Filter the log">
+      <label class="sr" for="log-q">Search by request id, hash or tag</label>
+      <input class="input" id="log-q" type="search" placeholder="Request id, hash or tag…" value="${esc(state.q)}" maxlength="80" autocomplete="off" spellcheck="false">
+      <label class="sr" for="log-lang">Language</label>
+      <select class="input" id="log-lang">${[['all', 'All languages'], ...Object.entries(LANG)].map(([k, l]) => `<option value="${k}" ${state.logLang === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      ${searching ? '<button class="btn small" type="button" id="log-clear">Clear</button>' : ''}
+    </form>
     <div class="split">
-      <section aria-label="Requests">${rows.length ? `<div class="table-wrap"><table>
+      <section aria-label="Requests" id="log-results">${rows.length ? `<div class="table-wrap"><table>
         <caption class="sr">Input decisions, newest first. Request text is never stored; each row shows its SHA-256.</caption>
         <thead><tr><th>Time</th><th>Decision</th><th class="n">Risk</th><th><span class="trace-legend" aria-hidden="true"><span>Rules</span><span>Memory</span><span>L2</span><span>Judge</span></span><span class="sr">Layer trace</span></th><th class="hide-phone">Language</th><th class="hide-phone">OWASP · ATLAS</th><th class="n hide-phone">Latency</th><th class="hide-phone">Hash</th></tr></thead>
         <tbody>${rows.map((r) => `<tr data-id="${r.id}" ${r.id === state.selected ? 'aria-current="true"' : ''} tabindex="0">
           <td class="num">${when(r.created_at)}</td><td>${pill(r.action)}</td><td class="n">${num(r.risk, 2)}</td><td>${trace(r)}</td>
           <td class="hide-phone">${esc(lang(r.language))}</td><td class="hide-phone" title="${esc([...r.owasp, ...r.atlas].join('; '))}">${esc(fwShort(r))}</td>
           <td class="n hide-phone">${ms(total(r))}</td><td class="hash hide-phone">${esc(r.text_hash.slice(0, 8))}…</td></tr>`).join('')}</tbody></table></div>
-        ${state.log.end ? '' : '<div class="more"><button class="btn" type="button" id="more">Load 50 more</button></div>'}`
+        <nav class="pager" aria-label="Log pages">
+          <p class="muted">${nf(0).format((pg - 1) * limit + 1)}–${nf(0).format((pg - 1) * limit + rows.length)} of ${nf(0).format(matched)}</p>
+          <div class="pages">
+            <button class="btn small" type="button" data-page="${pg - 1}" ${pg <= 1 ? 'disabled' : ''}>Previous</button>
+            ${pageList(pg, pages).map((x) => (x === '…' ? '<span class="gap" aria-hidden="true">…</span>' : `<button class="btn small" type="button" data-page="${x}" ${x === pg ? 'aria-current="page"' : ''} aria-label="Page ${x}">${x}</button>`)).join('')}
+            <button class="btn small" type="button" data-page="${pg + 1}" ${pg >= pages ? 'disabled' : ''}>Next</button>
+          </div>
+          <label class="per">Rows <select class="input" id="log-per">${[25, 50, 100].map((n) => `<option ${n === limit ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        </nav>`
+        : searching ? `<div class="empty"><p>No requests match this filter.</p><p><button class="btn small" type="button" id="log-clear-2">Clear the filter</button></p></div>`
         : `<div class="empty"><p>No ${state.filter === 'all' ? '' : state.filter + ' '}decisions yet.</p><p>Send a request to the gateway on :8000 and it appears here.</p></div>`}</section>
       <aside class="detail" aria-label="Selected request">${sel ? detailPanel(sel) : '<div class="panel"><p class="muted">Select a request to see each layer.</p></div>'}</aside>
     </div>`;
   page().querySelector('#live').addEventListener('change', (e) => { state.live = e.target.checked; });
-  page().querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', async () => { state.filter = b.dataset.filter; state.selected = null; await loadLog(); drawLog(); }));
+  const reload = async (top = false) => {
+    try { await loadLog(); } catch (e) { toast(e.message); return; }
+    drawLog();
+    if (top) page().querySelector('#log-results')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  page().querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { state.filter = b.dataset.filter; state.selected = null; state.logPage = 1; reload(); }));
+  const q = page().querySelector('#log-q');
+  q.addEventListener('input', () => {
+    clearTimeout(drawLog.wait);
+    drawLog.wait = setTimeout(() => { state.q = q.value.trim(); state.selected = null; state.logPage = 1; reload(); }, 300);
+  });
+  page().querySelector('.log-filter').addEventListener('submit', (e) => e.preventDefault());
+  page().querySelector('#log-lang').addEventListener('change', (e) => { state.logLang = e.target.value; state.selected = null; state.logPage = 1; reload(); });
+  page().querySelectorAll('#log-clear, #log-clear-2').forEach((b) => b.addEventListener('click', () => { state.q = ''; state.logLang = 'all'; state.logPage = 1; reload(); }));
+  page().querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => { state.logPage = Number(b.dataset.page); state.selected = null; reload(true); }));
+  page().querySelector('#log-per')?.addEventListener('change', (e) => { state.logPer = Number(e.target.value); state.logPage = 1; reload(); });
+  if (typing !== null) { q.focus(); q.setSelectionRange(typing, typing); }  // a redraw while typing keeps the caret
   page().querySelectorAll('tbody tr').forEach((tr) => {
     const pick = () => { state.selected = Number(tr.dataset.id); drawLog(); page().querySelector(`tr[data-id="${tr.dataset.id}"]`)?.focus(); };
     tr.addEventListener('click', pick);
     tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
   });
-  page().querySelector('#more')?.addEventListener('click', async () => { await loadLog(true); drawLog(); });
 }
 function detailPanel(r) {
   return `<div class="panel"><header><h2>Request ${r.id}</h2>${pill(r.action)}</header>
