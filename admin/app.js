@@ -187,19 +187,29 @@ function latencyChart(rows) {
   // oldest left; y is the sum of logged layer latencies per request
   const pts = rows.map((r) => ({ r, v: total(r) })).filter((p) => p.v != null).reverse();
   if (pts.length < 2) return '<div class="empty" style="min-height:240px;margin-top:16px"><p>Latency shows here once the gateway has logged two requests with per-layer timing.</p></div>';
-  const max = Math.max(...pts.map((p) => p.v)) * 1.15, W = 500, H = 200;
-  const xy = pts.map((p, i) => [(i / (pts.length - 1)) * W, H - (p.v / max) * H]);
+  const sorted = pts.map((p) => p.v).sort((a, b) => a - b), top = sorted.at(-1), next = sorted.at(-2);
+  const clip = next > 0 && top > next * 3;  // one cold-start spike should not flatten every other point
+  const max = (clip ? next * 1.35 : top * 1.15) || 1, W = 500, H = 200;
+  const xy = pts.map((p, i) => [(i / (pts.length - 1)) * W, H - (Math.min(p.v, max) / max) * H]);
   const line = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
   const ticks = [1, 0.5, 0].map((f) => ({ f, v: max * f }));
+  const half = 50 / (pts.length - 1);
   return `<div class="lat-chart">
     ${ticks.map((t) => `<span class="gl" style="top:${(1 - t.f) * 218}px"></span><span class="y" style="top:${(1 - t.f) * 218}px">${nf(0).format(t.v)}</span>`).join('')}
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Latency of the last ${pts.length} requests, ${ms(Math.min(...pts.map((p) => p.v)))} to ${ms(Math.max(...pts.map((p) => p.v)))}">
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="lat-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0506a" stop-opacity=".45"/><stop offset="1" stop-color="#d0506a" stop-opacity="0"/></linearGradient></defs>
       <path d="${line} L${W},${H} L0,${H} Z" fill="url(#lat-area)"/>
       <path d="${line}" fill="none" stroke="#d0506a" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-      ${xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4" fill="${COLOR[pts[i].r.action]}" stroke="#12070b" stroke-width="2" vector-effect="non-scaling-stroke"><title>${esc(when(pts[i].r.created_at))} · ${esc(pts[i].r.action)} · ${ms(pts[i].v)}</title></circle>`).join('')}
     </svg>
-    <span class="x" style="left:40px">${esc(when(pts[0].r.created_at))}</span><span class="x" style="right:0">${esc(when(pts.at(-1).r.created_at))}</span></div>`;
+    <div class="lat-plot" role="list" aria-label="Latency of the last ${pts.length} requests">${pts.map((p, i) => {
+      const x = (xy[i][0] / W) * 100, y = (xy[i][1] / H) * 100, over = p.v > max;
+      const side = x < 15 ? 'start' : x > 85 ? 'end' : '';
+      return `<div class="lat-col ${side}" role="listitem" tabindex="0" style="left:${Math.max(0, x - half)}%;width:${(i && i < pts.length - 1 ? 2 : 1) * half}%;--x:${i === 0 ? 0 : i === pts.length - 1 ? 100 : 50}%">
+        <i class="pt ${over ? 'over' : ''}" style="top:${y}%;--c:${COLOR[p.r.action]}" aria-hidden="true"></i>
+        <span class="tip" style="top:${y}%"><b>${ms(p.v)}</b><span>${esc(p.r.action[0].toUpperCase() + p.r.action.slice(1))} · ${esc(when(p.r.created_at))}${over ? ' · above the scale' : ''}</span></span></div>`;
+    }).join('')}</div>
+    <span class="x" style="left:40px">${esc(when(pts[0].r.created_at))}</span><span class="x" style="right:0">${esc(when(pts.at(-1).r.created_at))}</span></div>
+    ${clip ? `<p class="lat-note">One request took ${ms(top)} and is drawn at the top edge so the others stay readable.</p>` : ''}`;
 }
 async function pageOverview() {
   page().innerHTML = skel('Loading the overview…');
@@ -208,7 +218,6 @@ async function pageOverview() {
   const { counts, rows } = log, all = counts.allow + counts.warn + counts.block;
   const c = m.canary, g = c?.gateway, e2e = m.latency_eval?.end_to_end;
   const share = (n) => (all ? `${Math.round((n / all) * 100)}%` : '—');
-  const a = all ? (counts.block / all) * 360 : 0, b = all ? a + (counts.warn / all) * 360 : 0;
   page().innerHTML = `
     <div class="title-row"><div><h1>Overview</h1><p class="sub">Live counts from the gateway database. Canary and latency come from the results files of the shipped v1.0 config.</p></div></div>
     <div class="kpi-grid">
@@ -226,14 +235,35 @@ async function pageOverview() {
     <div class="row2">
       <section class="card" aria-labelledby="lat-h"><header style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 id="lat-h">Latency, last ${rows.length} checks</h2><span class="meta">ms per request, sum of layers · dot colour is the decision</span></header>${latencyChart(rows)}</section>
       <section class="card" aria-labelledby="dec-h"><h2 id="dec-h">Decisions</h2>
-        <div class="donut" style="background:${all ? `conic-gradient(var(--block) 0 ${a}deg, var(--warn) ${a}deg ${b}deg, var(--allow) ${b}deg 360deg)` : 'var(--raised)'}" role="img" aria-label="${counts.block} blocked, ${counts.warn} warned, ${counts.allow} allowed"><div><span><b>${nf(0).format(all)}</b>requests</span></div></div>
-        <ul class="dec-list">${[['Blocked', counts.block, 'block'], ['Warned', counts.warn, 'warn'], ['Allowed', counts.allow, 'allow']].map(([n, v, k]) => `<li><i style="background:${COLOR[k]}"></i><span>${n}</span><b>${v}</b><em>${share(v)}</em></li>`).join('')}</ul></section>
+        <div class="donut" data-total="${nf(0).format(all)}">
+          <svg viewBox="0 0 42 42" role="img" aria-label="${counts.block} blocked, ${counts.warn} warned, ${counts.allow} allowed">
+            <circle class="track" cx="21" cy="21" r="18.5" pathLength="100"/>
+            ${(() => { let at = 0; return all ? [['block', counts.block], ['warn', counts.warn], ['allow', counts.allow]].filter(([, v]) => v).map(([k, v]) => {
+              const pc = (v / all) * 100, seg = `<circle class="seg" data-seg="${k}" cx="21" cy="21" r="18.5" pathLength="100" stroke="${COLOR[k]}" stroke-dasharray="${pc} ${100 - pc}" stroke-dashoffset="${25 - at}"/>`;
+              at += pc; return seg; }).join('') : ''; })()}
+          </svg>
+          <div class="hole"><span><b>${nf(0).format(all)}</b><em>requests</em></span></div></div>
+        <ul class="dec-list">${[['Blocked', counts.block, 'block'], ['Warned', counts.warn, 'warn'], ['Allowed', counts.allow, 'allow']].map(([n, v, k]) => `<li data-seg="${k}" data-label="${n.toLowerCase()}" data-n="${nf(0).format(v)}" data-share="${share(v)}" tabindex="0"><i style="background:${COLOR[k]}"></i><span>${n}</span><b>${nf(0).format(v)}</b><em>${share(v)}</em></li>`).join('')}</ul></section>
     </div>
     <section class="card" aria-labelledby="rec-h" style="margin-top:var(--gap)"><header style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="rec-h">Latest requests</h2><a class="link" data-nav href="${BASE}log">View all in the live log</a></header>
       ${rows.length ? `<div class="table-wrap" style="margin-top:8px"><table><caption class="sr">The six newest input decisions</caption>
         <thead><tr><th>Time</th><th>Decision</th><th><span class="trace-legend" aria-hidden="true"><span>Rules</span><span>Memory</span><span>L2</span><span>Judge</span></span><span class="sr">Layer trace</span></th><th class="hide-phone">Language</th><th class="n hide-phone">Latency</th><th class="hide-phone">Hash</th></tr></thead>
         <tbody>${rows.slice(0, 6).map((r) => `<tr data-href="${BASE}log" data-id="${r.id}" tabindex="0"><td class="num">${when(r.created_at)}</td><td>${pill(r.action)}</td><td>${trace(r)}</td><td class="hide-phone">${esc(lang(r.language))}</td><td class="n hide-phone">${ms(total(r))}</td><td class="hash hide-phone">${esc(r.text_hash.slice(0, 8))}…</td></tr>`).join('')}</tbody></table></div>`
       : '<div class="empty" style="margin-top:12px"><p>No requests yet. Send one to the gateway on :8000.</p></div>'}</section>`;
+  // donut: hovering a segment or its legend row lights it up and puts its numbers in the middle
+  const donut = page().querySelector('.donut'), hole = donut.querySelector('.hole span');
+  const show = (k) => {
+    const li = k && page().querySelector(`.dec-list li[data-seg="${k}"]`);
+    donut.dataset.on = k || '';
+    page().querySelectorAll('[data-seg]').forEach((el) => el.classList.toggle('on', el.dataset.seg === k));
+    hole.innerHTML = li ? `<b>${li.dataset.n}</b><em>${li.dataset.label} · ${li.dataset.share}</em>` : `<b>${donut.dataset.total}</b><em>requests</em>`;
+  };
+  page().querySelectorAll('[data-seg]').forEach((el) => {
+    el.addEventListener('mouseenter', () => show(el.dataset.seg));
+    el.addEventListener('mouseleave', () => show(null));
+    el.addEventListener('focus', () => show(el.dataset.seg));
+    el.addEventListener('blur', () => show(null));
+  });
   page().querySelectorAll('tr[data-href]').forEach((tr) => {
     const go = () => { state.selected = Number(tr.dataset.id); Object.assign(state, { filter: 'all', q: '', logLang: 'all', logPage: 1 }); history.pushState(null, '', BASE + 'log'); route(); render(); };
     tr.addEventListener('click', go);
