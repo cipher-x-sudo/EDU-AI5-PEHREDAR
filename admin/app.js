@@ -45,7 +45,7 @@ const ICON = {
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',
 };
 const icon = (k) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
-const MARK = '<svg viewBox="8 4 48 56" aria-hidden="true"><path d="M32 4 56 13v17c0 15-10.5 25.5-24 30C18.5 55.5 8 45 8 30V13Z" fill="#9e2a42"/><path d="M32 4v56C18.5 55.5 8 45 8 30V13Z" fill="#d0506a"/><path d="M32 18c6 0 10.5 5 12 9-1.5 4-6 9-12 9s-10.5-5-12-9c1.5-4 6-9 12-9Z" fill="#000"/><circle cx="32" cy="27" r="4" fill="#fff"/></svg>';
+const MARK = '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M24 0C27 6 33 8 38 12c5 3.5 7 7 7 11 0 5-3 8-6.5 11L44 56H4l5.5-22C6 31 3 28 3 23c0-4 2-7.5 7-11 5-4 11-6 14-12Z" fill="#9e2a42"/><path d="M24 7c2.5 4 6.6 6 10.4 8.6 3.8 2.6 5.3 5 5.3 7.9 0 3.6-2.2 6-5.6 8.9L38.6 51H9.4l4.5-18.6c-3.4-2.9-5.6-5.3-5.6-8.9 0-2.9 1.5-5.3 5.3-7.9C17.4 13 21.5 11 24 7Z" fill="none" stroke="#d0506a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="24" cy="23.5" r="3.4" fill="#fff"/></svg>';
 
 // ---------------------------------------------------------------- state + routing
 const PAGES = { overview: 'Overview', log: 'Live log', review: 'Review queue', metrics: 'Metrics', selflearn: 'Self-learning' };
