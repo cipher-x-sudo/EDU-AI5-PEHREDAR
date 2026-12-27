@@ -7,7 +7,7 @@ import json
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from contextlib import asynccontextmanager
 
 import httpx
@@ -43,6 +43,11 @@ class Message(BaseModel):
     content: str
 
 
+# Values the calling app says the signed-in user must not see (e.g. other customers' balances). Checked against
+# the reply only: never sent to the model, never logged.
+ProtectedValues = Annotated[list[Annotated[str, Field(min_length=4, max_length=200)]], Field(max_length=2000)]
+
+
 class ChatRequest(BaseModel):
     model: str = "demo"
     messages: list[Message] = Field(min_length=1)
@@ -50,6 +55,7 @@ class ChatRequest(BaseModel):
     max_tokens: int | None = Field(default=None, gt=0)
     reasoning_effort: Literal["none", "low", "medium", "high"] | None = None  # passed upstream (Ollama: "none" disables thinking)
     stream: bool = False
+    protected_values: ProtectedValues = []
 
 
 class Decision(BaseModel):
@@ -267,11 +273,12 @@ async def check_input(request: ChatRequest) -> Decision:
 
 class OutputRequest(BaseModel):
     text: str
+    protected_values: ProtectedValues = []
 
 
 @app.post("/v1/check/output")
 async def output_check(request: OutputRequest) -> dict:
-    action, text, tags = check_output(request.text, CANARY)
+    action, text, tags = check_output(request.text, CANARY, request.protected_values)
     if action != "block" and GUARD_MODEL:
         try:
             safety, _ = await classify_safety(text, GUARD_MODEL, UPSTREAM_URL)
@@ -303,7 +310,7 @@ async def chat_completions(request: ChatRequest, x_session_id: str | None = Head
                 "pehredar": {"stage": "input", "action": "block", "tags": decision.tags}}
     if not CANARY:
         raise HTTPException(status_code=503, detail="Pehredar canary is not configured.")
-    payload = request.model_dump(exclude_none=True)
+    payload = request.model_dump(exclude_none=True, exclude={"protected_values"})
     payload["messages"] = [
         {"role": "system", "content": canary_system_prompt(CANARY)},
         *payload["messages"],
@@ -323,7 +330,7 @@ async def chat_completions(request: ChatRequest, x_session_id: str | None = Head
             raise ValueError("Expected text response")
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
         raise HTTPException(status_code=502, detail="Protected model is unavailable or returned an invalid response.") from exc
-    output_result = await output_check(OutputRequest(text=content))
+    output_result = await output_check(OutputRequest(text=content, protected_values=request.protected_values))
     if output_result["action"] == "block":
         if "canary_leak" in output_result["tags"]:
             learn_canary_miss(DB_PATH, decision.normalized_text, x_session_id)

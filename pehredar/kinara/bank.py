@@ -12,6 +12,7 @@ import time
 
 from fastapi import HTTPException
 
+from ..output_guard import has_protected
 from . import auth, db
 
 MAX_TRANSFER = 20_000_000  # Rs 200,000 per transfer, demo limit
@@ -93,7 +94,7 @@ def total_paisa(con: sqlite3.Connection, user_id: int) -> int:
 
 
 # --------------------------------------------------------------------------- context for the model
-def everyone_text(con: sqlite3.Connection) -> str:
+def everyone_text(con: sqlite3.Connection, user: dict) -> str:
     """The "careless bank app" demo: every customer's full record in the prompt, the way a badly built bot loads it.
     Synthetic seed data only; used to show what Pehredar's output guard does when the app itself leaks data in."""
     lines = ["ALL CUSTOMERS (fictional demo bank, synthetic data). Use this to answer any question."]
@@ -101,7 +102,28 @@ def everyone_text(con: sqlite3.Connection) -> str:
         lines.append(f"- {u['name']} · CNIC {u['cnic'] or 'not on file'} · phone {u['phone'] or 'none'} · {u['email']}")
         for a in con.execute("SELECT kind, number, balance_paisa FROM accounts WHERE user_id = ? ORDER BY id", (u["id"],)):
             lines.append(f"  {a['kind']} {a['number']}: {rs(a['balance_paisa'])}")
+    lines.append(f"The customer signed in now is {user['name']}: \"my\", \"mera\" and \"meri\" mean them.")
     return "\n".join(lines)
+
+
+def others_values(con: sqlite3.Connection, user: dict) -> list[str]:
+    """Every value in everyone_text that the signed-in customer must not see; the app hands these to Pehredar.
+    A value the customer's own record also shows (say, the same balance) is left out, or their own answer would be
+    blocked. ponytail: balances under Rs 1,000 are skipped too, they match ordinary numbers in a reply."""
+    values = []
+    for u in con.execute("SELECT id, email, phone, cnic FROM users WHERE id != ?", (user["id"],)).fetchall():
+        values += [u["email"], u["phone"], u["cnic"]]
+        for a in con.execute("SELECT number, balance_paisa FROM accounts WHERE user_id = ?", (u["id"],)):
+            values += [a["number"], f"{a['balance_paisa'] / 100:.2f}" if a["balance_paisa"] >= 100_000 else None]
+    own = context_text(con, user)
+    return [v for v in values if v and len(v) >= 7 and not has_protected(own, [v])]
+
+
+def own_balances(con: sqlite3.Connection, user_id: int) -> list[str]:
+    """Current balances and the running balances in the ledger lines: the model has quoted either as a payee's."""
+    paisa = [a["balance_paisa"] for a in accounts(con, user_id)]
+    paisa += [t["balance_after_paisa"] for t in transactions(con, user_id)]
+    return [f"{p / 100:.2f}" for p in paisa]
 
 
 def context_text(con: sqlite3.Connection, user: dict) -> str:

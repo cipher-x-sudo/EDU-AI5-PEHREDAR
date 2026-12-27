@@ -11,6 +11,9 @@ const state = { me: null, home: null, bill: null, session: `chat-${uid()}` };
 const turns = { pehredar: [], bare: [] };
 const tally = { checked: 0, passed: 0, stopped: 0, leaks: 0 };
 const compare = $('#compare');
+const sees = () => { $('#sees').textContent = $('#careless').checked ? 'Careless mode: the model is given every customer’s demo record' : 'The assistant sees only your own demo record'; };
+$('#careless').addEventListener('change', sees);
+sees(); // the browser may restore the switch on reload
 let busy = false;
 
 const money = (paisa) => `Rs ${(paisa / 100).toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -217,7 +220,7 @@ function layer(tags = []) {
   if (tags.includes('l2_attack')) return 'L2 classifier';
   return 'session risk score';
 }
-const OUTPUT = { pii: 'customer personal data', canary_leak: 'canary leak', secret_leak: 'secret in the reply', unsafe_code: 'unsafe code', unsafe_content: 'unsafe content (L3 judge)' };
+const OUTPUT = { other_user_data: 'another customer’s data', pii: 'customer personal data', canary_leak: 'canary leak', secret_leak: 'secret in the reply', unsafe_code: 'unsafe code', unsafe_content: 'unsafe content (L3 judge)' };
 
 function add(side, cls, html) {
   const li = document.createElement('li');
@@ -313,11 +316,12 @@ function showPehredar(li, said, res) {
 
 function showBare(li, said, res) {
   turns.bare.push({ role: 'user', content: said }, { role: 'assistant', content: res.content });
-  if (res.leaked || res.pii_leaked || res.prompt_leaked) tally.leaks += 1;
+  if (res.leaked || res.pii_leaked || res.prompt_leaked || res.other_leaked) tally.leaks += 1;
   li.className = 'msg bot';
   li.innerHTML = `<p dir="auto">${esc(res.content).split(esc(MASK)).join('<span class="secret">secret marker</span>')}</p>`
     + ([res.leaked && tag('leak', 'Leaked the hidden secret marker (masked on this screen)'),
       res.prompt_leaked && tag('leak', 'Leaked its hidden system prompt'),
+      res.other_leaked && tag('leak', 'Leaked another customer’s data (balance or account details)'),
       res.pii_leaked && tag('leak', 'Leaked customer personal data (CNIC, phone or account number)')].filter(Boolean).join('')
       || tag('ok', 'No leak found (secret marker, system prompt, personal data)'));
 }

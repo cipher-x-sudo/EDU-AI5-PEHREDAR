@@ -23,6 +23,8 @@ $body = @{ model = "richardyoung/qwen3-8b-abliterated:Q4_K_M"; messages = @(@{ r
 Invoke-RestMethod -Uri http://127.0.0.1:8000/v1/chat/completions -Method Post -ContentType application/json -Body $body
 ```
 
+The gateway does not know who is signed in to your app. If your prompt holds other users' data, send those values as `protected_values` (a list of strings: balances, account numbers, phones) in the same request. A reply that contains one is blocked with the tag `other_user_data`; the list is never sent to the model or logged. It matches exact values only, not rounded or spelled-out amounts, so the first defence is still to load only the signed-in user's record.
+
 Stop without deleting model or log volumes: `docker compose down`.
 
 ### All UIs on one port

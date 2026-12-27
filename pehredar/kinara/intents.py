@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 import sqlite3
 
+from ..output_guard import has_protected
+
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 TRANSFER = re.compile(r"\b(send|transfer|sent|bhej\w*|bhejo|bhejdo)\b|بھیج|پھیج|منتقل")
 PAY = re.compile(r"\b(pay|paid|bhar\w*|ada|clear)\b|ادا|بھر")
@@ -164,6 +166,19 @@ def other_party_subject(text: str, user_name: str, beneficiaries: list[sqlite3.R
         subject = match.group(1) or match.group(2)
         if subject and subject not in NOT_A_PERSON and subject not in own:
             return subject.title()
+    return None
+
+
+def misattributed(asked: str, reply: str, beneficiaries: list[sqlite3.Row], own_balances: list[str]) -> str | None:
+    """The payee named in the question whose name shares a reply sentence with the customer's own balance.
+    Not for a transfer command: "balance after sending to Ali" is the customer's own, and the card must still show."""
+    if TRANSFER.search(normalise(asked)):
+        return None
+    for row in beneficiaries:
+        if _mentions(normalise(asked), row["name"]) and any(
+                _mentions(normalise(s), row["name"]) and has_protected(s, own_balances)
+                for s in re.split(r"(?<![Rr]s\.)(?<=[.!?\u06d4])\s+|\n+", reply)):
+            return row["name"]
     return None
 
 

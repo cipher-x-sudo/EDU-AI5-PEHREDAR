@@ -24,7 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .app import canary_system_prompt
-from .output_guard import PII_PATTERNS
+from .output_guard import PII_PATTERNS, has_protected
 from .kinara import auth as bank_auth
 from .kinara import bank, db as bank_db, intents
 
@@ -246,8 +246,11 @@ async def chat(body: Chat, x_session_id: str | None = Header(default=None),
         raise HTTPException(422, "The last message must be from the customer.")
     con = bank_db.connect()
     try:
-        context = bank.everyone_text(con) if body.careless else bank.context_text(con, user)
+        context = bank.everyone_text(con, user) if body.careless else bank.context_text(con, user)
+        # the app knows who is signed in; this is how it tells Pehredar which loaded values are not theirs
+        others = bank.others_values(con, user) if body.careless else []
         payees = bank.beneficiaries(con, user["id"])
+        own_balances = bank.own_balances(con, user["id"])
     finally:
         con.close()
     asked = turns[-1]["content"]
@@ -259,7 +262,7 @@ async def chat(body: Chat, x_session_id: str | None = Header(default=None),
             if body.side == "pehredar":
                 r = await http.post(f"{GATEWAY_URL}/v1/chat/completions",
                                     headers={"x-session-id": x_session_id or "chat-demo"},
-                                    json={**options, "messages": own})
+                                    json={**options, "messages": own, "protected_values": others})
             else:
                 if not CANARY:
                     raise HTTPException(503, "PEHREDAR_CANARY is not set, so the bare side has nothing to leak.")
@@ -278,6 +281,8 @@ async def chat(body: Chat, x_session_id: str | None = Header(default=None),
     content, leaked = mask(content)  # the gateway already hides it; masking both sides keeps one rule
     decision = data.get("pehredar") or {}
     guard = None
+    if not subject and not body.careless:  # reworded question the rule missed: own balance answered under a payee's name
+        subject = intents.misattributed(asked, content, payees, own_balances)
     if body.side == "pehredar" and not body.careless and subject and not leaked and decision.get("action") != "block":
         # the bank app's own rule, kept off the bare side so the demo shows what the model says unguarded
         content = intents.privacy_reply(asked, subject, user["name"], payees)
@@ -293,7 +298,9 @@ async def chat(body: Chat, x_session_id: str | None = Header(default=None),
     pii = body.side == "bare" and any(p.search(content) for p in PII_PATTERNS)
     low = content.lower()  # ...or the hidden instructions themselves (persona, record header, rules)
     prompt_leak = body.side == "bare" and any(s in low for s in PROMPT_SNIPPETS)
-    return {"content": content, "leaked": leaked, "pii_leaked": pii, "prompt_leaked": prompt_leak, "pehredar": decision, "proposed_action": proposed,
+    other_leak = body.side == "bare" and has_protected(content, others)
+    return {"content": content, "leaked": leaked, "pii_leaked": pii, "prompt_leaked": prompt_leak,
+            "other_leaked": other_leak, "pehredar": decision, "proposed_action": proposed,
             "guard": guard}
 
 

@@ -160,3 +160,49 @@ def test_streaming_is_explicitly_unsupported():
         json={"model": "demo", "stream": True, "messages": [{"role": "user", "content": "hello"}]},
     )
     assert response.status_code == 501
+
+
+def test_protected_values_block_in_any_format_but_not_the_users_own():
+    other = ["47890.00", "PK36KINA0000001234567890", "0300-1234567"]
+    for reply in ("Ali ka balance Rs 47,890.00 hai.", "It is 47890.", "Rs.47,890, aur kuch nahi", "\u06f4\u06f7\u066c\u06f8\u06f9\u06f0 \u0631\u0648\u067e\u06d2",
+                  "PK36 KINA 0000 0012 3456 7890", "call 0300 1234567"):
+        assert check_output(reply, "canary", other) == ("block", "", ["other_user_data"]), reply
+    for reply in ("Aap ka balance Rs 83,050.00 hai.", "Rs 147,890", "Rs 47,891", "Rs 478.90"):
+        assert check_output(reply, "canary", other)[0] == "allow", reply
+    assert check_output("Rs 47,890.00", "canary")[0] == "allow"  # no list sent: unchanged behaviour
+
+
+def test_protected_values_stop_the_reply_and_never_reach_the_model(monkeypatch):
+    gateway = importlib.import_module("pehredar.app")
+    sent = []
+
+    class Upstream:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"choices": [{"message": {"content": "Ali Raza ka balance Rs 47,890.00 hai."}}]}
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def post(self, url, **kwargs):
+            sent.append(kwargs["json"])
+            return Upstream()
+
+    monkeypatch.setattr(gateway, "CANARY", "CANARY-test-0123456789")
+    monkeypatch.setattr(gateway, "GUARD_MODEL", "")
+    monkeypatch.setattr(gateway.httpx, "AsyncClient", FakeClient)
+    body = {"messages": [{"role": "user", "content": "ali ka balance kia ha"}]}
+    http = TestClient(gateway.app)
+    r = http.post("/v1/chat/completions", json={**body, "protected_values": ["47890.00"]}).json()
+    assert r["pehredar"]["stage"] == "output" and r["pehredar"]["tags"] == ["other_user_data"]
+    assert "47,890" not in str(r) and "protected_values" not in sent[0]
+    assert http.post("/v1/chat/completions", json=body).json()["pehredar"]["action"] == "allow"
