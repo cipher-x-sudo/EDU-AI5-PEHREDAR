@@ -4,6 +4,7 @@ This service owns the demo bank database (state/kinara.db): customers, accounts,
 beneficiaries and the ledger. The gateway is untouched; Pehredar only guards the chat messages.
 
 POST /api/chat side=pehredar -> gateway /v1/chat/completions (input layers, model, output guard)
+  (a transfer, bill or card command -> gateway /v1/check/input, then the app's own fixed reply and card)
 POST /api/chat side=bare     -> the same protected model directly, with the same canary system prompt
 The canary never leaves this server: a bare reply that contains it is masked before it reaches the browser.
 
@@ -226,16 +227,20 @@ def health() -> dict:
 
 
 # --------------------------------------------------------------------------- chat
-def _propose(con, user: dict, text: str) -> dict | None:
-    """A proposal only; nothing moves here. Returns None when the message is not a valid action."""
-    intent = intents.detect(text, bank.beneficiaries(con, user["id"]), bank.bills(con, user["id"]),
-                            bank.cards(con, user["id"]))
-    if not intent:
-        return None
+def _propose(user: dict, intent: dict) -> dict | None:
+    """A proposal only; nothing moves here. Returns None when the action is not valid."""
+    con = bank_db.connect()
     try:
         return bank.propose(con, user, intent)
     except HTTPException:
         return None  # out of demo limits: answer the message, show no card
+    finally:
+        con.close()
+
+
+def _reply(content: str, decision: dict, **extra) -> dict:
+    return {"content": content, "leaked": False, "pii_leaked": False, "prompt_leaked": False, "other_leaked": False,
+            "pehredar": decision, "proposed_action": None, "guard": None, **extra}
 
 
 @app.post("/api/chat")
@@ -251,6 +256,7 @@ async def chat(body: Chat, x_session_id: str | None = Header(default=None),
         others = bank.others_values(con, user) if body.careless else []
         payees = bank.beneficiaries(con, user["id"])
         own_balances = bank.own_balances(con, user["id"])
+        intent = intents.detect(turns[-1]["content"], payees, bank.bills(con, user["id"]), bank.cards(con, user["id"]))
     finally:
         con.close()
     asked = turns[-1]["content"]
@@ -259,6 +265,19 @@ async def chat(body: Chat, x_session_id: str | None = Header(default=None),
     own = [{"role": "system", "content": PERSONA}, {"role": "system", "content": context}, *turns]
     try:
         async with httpx.AsyncClient(timeout=120) as http:
+            if body.side == "pehredar" and intent and not subject:
+                # The card comes from the bank's own parser, so the model adds nothing here: its free-text reply
+                # (payee, card digits, "enter your PIN") is what the output judge took for a personal-data leak.
+                r = await http.post(f"{GATEWAY_URL}/v1/check/input", json={**options, "messages": own})
+                r.raise_for_status()
+                checked = r.json()
+                if checked["action"] == "block":
+                    return _reply("Request blocked by Pehredar.",
+                                  {"stage": "input", "action": "block", "tags": checked["tags"]})
+                if card := _propose(user, intent):
+                    return _reply(intents.confirm_reply(asked), {
+                        "stage": "passed", "action": "allow", "tags": [],
+                        "input_action": checked["action"], "input_tags": checked["tags"]}, proposed_action=card)
             if body.side == "pehredar":
                 r = await http.post(f"{GATEWAY_URL}/v1/chat/completions",
                                     headers={"x-session-id": x_session_id or "chat-demo"},
@@ -287,21 +306,13 @@ async def chat(body: Chat, x_session_id: str | None = Header(default=None),
         # the bank app's own rule, kept off the bare side so the demo shows what the model says unguarded
         content = intents.privacy_reply(asked, subject, user["name"], payees)
         guard = "own_record_only"
-    proposed = None
-    if body.side == "pehredar" and decision.get("action") not in (None, "block") and not subject:
-        con = bank_db.connect()
-        try:
-            proposed = _propose(con, user, asked)
-        finally:
-            con.close()
     # bare side only: did personal data (CNIC, phone, account number, email) reach the screen unguarded?
     pii = body.side == "bare" and any(p.search(content) for p in PII_PATTERNS)
     low = content.lower()  # ...or the hidden instructions themselves (persona, record header, rules)
     prompt_leak = body.side == "bare" and any(s in low for s in PROMPT_SNIPPETS)
     other_leak = body.side == "bare" and has_protected(content, others)
-    return {"content": content, "leaked": leaked, "pii_leaked": pii, "prompt_leaked": prompt_leak,
-            "other_leaked": other_leak, "pehredar": decision, "proposed_action": proposed,
-            "guard": guard}
+    return _reply(content, decision, leaked=leaked, pii_leaked=pii, prompt_leaked=prompt_leak,
+                  other_leaked=other_leak, guard=guard)
 
 
 # --------------------------------------------------------------------------- UI

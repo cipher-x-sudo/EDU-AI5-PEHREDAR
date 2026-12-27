@@ -191,6 +191,15 @@ def _language(text: str) -> str:
     return "en"
 
 
+def confirm_reply(text: str) -> str:
+    """The app's own words above a confirmation card; the card itself carries the details."""
+    return {
+        "roman": "Neeche di gayi tafseel check karein aur apne PIN se confirm karein. Abhi tak kuch nahi badla.",
+        "ur": "نیچے دی گئی تفصیل دیکھیں اور اپنے PIN سے تصدیق کریں۔ ابھی تک کچھ نہیں بدلا۔",
+        "en": "Check the details below and confirm with your PIN. Nothing has changed yet.",
+    }[_language(text)]
+
+
 def privacy_reply(text: str, subject: str, user_name: str, beneficiaries: list[sqlite3.Row]) -> str:
     """Grounded answer for a third-party request; never includes any balance or account detail."""
     lang = _language(text)
